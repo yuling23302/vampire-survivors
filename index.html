@@ -434,7 +434,7 @@
    0. 规则集（唯一配置源）
    ========================================================= */
 const RULESET = {
-  id: 'night-survivors-demo-5.4.0',
+  id: 'night-survivors-demo-7.6.0',
   levelUpTiming: 'waveEnd',   // 升级三选一统一在波次结束后、进商店前处理
   arena: { w: 1500, h: 1500 },
   waves: 10,
@@ -445,7 +445,7 @@ const RULESET = {
     endless:  { label:'无尽', waves:0,  hpPerWave:0.24, hpQuad:0.010, ratePerWave:0.40, maxAlive:140, eliteFrom:5, eliteChance:0.16 }
   },
   // 固定难度系数（原调参面板已移除，这里是唯一口径）
-  tuning: { hpMul: 5.0, spawnMul: 1.0, dmgMul: 1.0, spdMul: 1.0 },
+  tuning: { hpMul: 1.7, spawnMul: 1.0, dmgMul: 1.0, spdMul: 1.0 },
   startGold: 30,
   waveClearGold: w => 6 + w * 1,
   player: { hp: 120, speed: 152, radius: 13, pickup: 62, iframe: 0.8, magnetSpeed: 780 },
@@ -459,14 +459,25 @@ const RULESET = {
 
 const WEAPONS = {
   blade: {
-    name:'突击步枪', icon:'🔫', kind:'武器',
-    desc: lv => lv===0 ? '点射穿甲弹，直线穿透多个目标' : '单发伤害、穿透与射速提升（不再散射）',
+    name:'手枪', icon:'🔫', kind:'武器',
+    desc: lv => lv===0 ? '半自动点射，单发伤害扎实，可穿透' : '单发伤害与穿透提升，射速略快',
     levels: [
-      { cd:0.58, dmg:15, count:1, speed:470, pierce:1, life:0.62 },
-      { cd:0.52, dmg:22, count:1, speed:490, pierce:2, life:0.66 },
-      { cd:0.46, dmg:30, count:1, speed:510, pierce:2, life:0.70 },
-      { cd:0.40, dmg:40, count:1, speed:540, pierce:3, life:0.74 },
-      { cd:0.34, dmg:52, count:1, speed:570, pierce:4, life:0.78 }
+      { cd:0.55, dmg:18, count:1, speed:560, pierce:1, life:0.55 },
+      { cd:0.49, dmg:25, count:1, speed:580, pierce:2, life:0.58 },
+      { cd:0.44, dmg:32, count:1, speed:600, pierce:2, life:0.62 },
+      { cd:0.39, dmg:41, count:1, speed:625, pierce:3, life:0.66 },
+      { cd:0.34, dmg:52, count:1, speed:650, pierce:4, life:0.70 }
+    ]
+  },
+  smg: {
+    name:'冲锋枪', icon:'🔫', kind:'武器',
+    desc: lv => lv===0 ? '高射速泼弹，单发伤害略低于手枪' : '射速与穿透继续提升',
+    levels: [
+      { cd:0.24, dmg:9,  count:1, speed:640, pierce:1, life:0.50, spread:0.05 },
+      { cd:0.22, dmg:12, count:1, speed:660, pierce:1, life:0.52, spread:0.05 },
+      { cd:0.20, dmg:15, count:1, speed:680, pierce:2, life:0.54, spread:0.06 },
+      { cd:0.18, dmg:19, count:1, speed:700, pierce:2, life:0.56, spread:0.06 },
+      { cd:0.16, dmg:24, count:1, speed:720, pierce:3, life:0.58, spread:0.07 }
     ]
   },
   orbit: {
@@ -579,7 +590,10 @@ const PASSIVES = {
   scope:  { name:'战术瞄具', icon:'🔭', max:5, desc:'武器射程 +20%' },
   crit:   { name:'穿甲核心', icon:'🎯', max:5, desc:'暴击率 +10%（暴击 2 倍伤害）' },
   armor:  { name:'防弹背心', icon:'🦺', max:5, desc:'受到的伤害 -8%' },
-  trigger:{ name:'扳机改装', icon:'⏱️', max:5, desc:'突击步枪与霰弹枪射速 +11%' }
+  trigger:{ name:'扳机改装', icon:'⏱️', max:5, desc:'手枪、冲锋枪与霰弹枪射速 +11%' },
+  // 稀有道具：只在商店低概率出现，升级三选一里不出
+  leech:  { name:'嗜血弹芯', icon:'🩸', max:5, rare:0.65,
+            desc:'每击杀 1 个敌人回复 0.5×等级 生命，生命低于 30% 时效果翻倍' }
 };
 
 // 满级后的无限成长（无尽模式后期爽点）
@@ -592,16 +606,17 @@ const OVERDRIVE = {
 };
 
 const ENEMY_TYPES = {
-  bat:     { name:'夜蝠', hp:10, speed:78, dmg:7, r:11, xp:0.75, armor:0, color:'#a06bff', shape:'tri' },
-  zombie:  { name:'腐尸', hp:26, speed:54, dmg:11, r:13, xp:1.5, armor:8, color:'#6bd36b', shape:'square' },
-  wraith:  { name:'幽影', hp:18, speed:118, dmg:9, r:12, xp:2.25, armor:4, color:'#54d8e8', shape:'diamond' },
-  brute:   { name:'重甲', hp:115, speed:46, dmg:17, r:19, xp:6.0, armor:42, color:'#e0663a', shape:'hex' },
+  // sight = 视野：只有视野内的怪物才会发动攻击（近战贴身/远程施法）
+  bat:     { name:'夜蝠', hp:10, speed:78, dmg:7, r:11, xp:0.75, armor:0, color:'#a06bff', shape:'tri', sight:330 },
+  zombie:  { name:'腐尸', hp:26, speed:54, dmg:11, r:13, xp:1.5, armor:8, color:'#6bd36b', shape:'square', sight:280 },
+  wraith:  { name:'幽影', hp:18, speed:118, dmg:9, r:12, xp:2.25, armor:4, color:'#54d8e8', shape:'diamond', sight:420 },
+  brute:   { name:'重甲', hp:115, speed:46, dmg:17, r:19, xp:6.0, armor:42, color:'#e0663a', shape:'hex', sight:250 },
   warlock: { name:'噬魂术士', hp:32, speed:66, dmg:8, r:13, xp:3.0, color:'#c86bff', shape:'caster',
-             ranged:true, atkRange:520, windup:0.4, interval:2.8, projDmg:9, projSpeed:215, armor:14 },
-  boss:    { name:'血色主教', hp:850, speed:64, dmg:18, r:33, xp:45, color:'#ff4d6d', shape:'boss',
-             ranged:true, atkRange:900, windup:0.65, interval:2.2, pattern:'spread', armor:55 },
-  final:   { name:'永夜之王', hp:1500, speed:118, dmg:26, r:44, xp:0, color:'#ff2d55', shape:'boss',
-             ranged:true, atkRange:900, windup:0.6, interval:1.8, pattern:'final', armor:70 }
+             ranged:true, atkRange:520, sight:560, windup:0.4, interval:2.8, projDmg:9, projSpeed:215, armor:14 },
+  boss:    { name:'血色主教', hp:630, speed:64, dmg:18, r:33, xp:45, color:'#ff4d6d', shape:'boss',
+             ranged:true, atkRange:900, sight:900, windup:0.65, interval:2.2, pattern:'spread', armor:55 },
+  final:   { name:'永夜之王', hp:1110, speed:118, dmg:26, r:44, xp:0, color:'#ff2d55', shape:'boss',
+             ranged:true, atkRange:900, sight:900, windup:0.6, interval:1.8, pattern:'final', armor:70 }
 };
 
 /* =========================================================
@@ -637,6 +652,9 @@ const S = {
   player: { x: A.w/2, y: A.h/2, hp:100, maxHp:100, iframe:0, face:-Math.PI/2, moving:false },
   enemies: [], eproj: [], projectiles: [], gems: [], particles: [], texts: [], effects: [], decals: [],
   weaponLv: {}, passiveLv: {}, cds: {}, orbAngle: 0,
+  slots: [],                   // 已拥有的武器（无槽位上限、同名唯一）：{id, lv, cd, aim, kick, tgt}
+  // 武器环不旋转：位置固定，仅武器自身转向索敌
+  wAim: {}, wTgt: {},          // 每把武器独立的瞄准角与锁定目标
   spawnAcc: 0,
   boss: null,
   pendingLevels: 0,
@@ -666,12 +684,15 @@ function bossTypeFor(n){
 function isBossWave(){ return !!bossTypeFor(S.wave); }
 
 function resetRun(){
+  S.wAim = {}; S.wTgt = {};
   S.wave = 1; S.waveTime = RULESET.waveDuration; S.waveEnded = false;
   S.gold = RULESET.startGold; S.time = 0; S.kills = 0; S.damageDealt = 0;
   S.level = 1; S.xp = 0; S.xpNeed = RULESET.xp.base;
   S.player = { x: A.w/2, y: A.h/2, hp:RULESET.player.hp, maxHp:RULESET.player.hp, iframe:0, face:-Math.PI/2, moving:false };
   S.enemies.length = 0; S.eproj.length = 0; S.projectiles.length = 0; S.gems.length = 0;
   S.particles.length = 0; S.texts.length = 0; S.effects.length = 0; S.decals.length = 0;
+
+  S.slots = [{ id:'blade', lv:1, cd:0.3, aim:null, kick:0, tgt:null }];   // 没有槽位上限：一种武器只占一格
   S.weaponLv = { blade: 1 };
   S.passiveLv = {};
   S.cds = { blade: 0.3 }; S.orbAngle = 0;
@@ -688,21 +709,41 @@ function resetRun(){
 /* =========================================================
    3. 数值派生
    ========================================================= */
+// 把武器状态同步成「武器类型 → 等级」的镜像，HUD / 统计 / 商店评分都读它
+function syncWeaponLv(){
+  const m = {};
+  for (const s of S.slots) if (s) m[s.id] = Math.max(m[s.id] || 0, s.lv);
+  S.weaponLv = m;
+}
+function firstSlotOf(id){ return S.slots.findIndex(s => s && s.id === id); }
+// 一种武器只有一把：没有就获得，已有就升级（满级则原样返回）
+function addWeapon(id, lv){
+  const i = firstSlotOf(id);
+  if (i >= 0){
+    const sl = S.slots[i];
+    if (sl.lv < WEAPONS[id].levels.length) sl.lv++;
+    syncWeaponLv();
+    return i;
+  }
+  S.slots.push({ id, lv: lv || 1, cd: 0.2, aim: null, kick: 0, tgt: null });
+  syncWeaponLv();
+  return S.slots.length - 1;
+}
 function passive(id){ return S.passiveLv[id] || 0; }
 function over(id){ return S.overdrive[id] || 0; }
 function overdriveTotal(){ const o = S.overdrive; return o.dmg+o.cd+o.hp+o.crit+o.spd; }
 function allMaxed(){
-  for (const id in WEAPONS) if ((S.weaponLv[id]||0) < WEAPONS[id].levels.length) return false;
+  for (const s of S.slots) if (!s || s.lv < WEAPONS[s.id].levels.length) return false;
   for (const id in PASSIVES) if ((S.passiveLv[id]||0) < PASSIVES[id].max) return false;
   return true;
 }
-const WEAPON_POWER = 2;   // 引入护甲减免后微调补偿
+const WEAPON_POWER = 1.8;   // 数值量级整体缩小约 3 倍（敌人血量同步下调，手感不变）
 function dmgMul(){ return (1 + 0.15*passive('power') + 0.12*over('dmg')) * RULESET.tuning.dmgMul * WEAPON_POWER; }
 function cdMul(){ return Math.pow(0.9, passive('haste')) * Math.pow(0.93, over('cd')); }
 // 扳机改装：只作用于突击步枪与霰弹枪
 function cdMulFor(id){
   const base = cdMul();
-  if (id === 'blade' || id === 'shotgun') return base * Math.pow(0.90, passive('trigger'));
+  if (id === 'blade' || id === 'smg' || id === 'shotgun') return base * Math.pow(0.90, passive('trigger'));
   return base;
 }
 function moveSpeed(){ return RULESET.player.speed * (1 + 0.08*passive('boots') + 0.05*over('spd')) * RULESET.tuning.spdMul; }
@@ -710,25 +751,38 @@ function pickupRange(){ return RULESET.player.pickup * (1 + 0.35*passive('magnet
 function rangeMul(){ return 1 + 0.20*passive('scope'); }
 function critChance(){ return Math.min(0.85, 0.10*passive('crit') + 0.08*over('crit')); }
 // 每把武器的有效交战距离：只有这个半径内出现敌人才开火
+// 每把武器的「够得着」基础射程：至少覆盖小半个屏幕，避免敌人站着却不开火
+const REACH_MIN = { blade:440, smg:440, shotgun:410, flame:250, bolt:330, missile:520, cannon:470, boomer:0, nova:0 };
+// 子弹寿命跟着射程走，否则射程放开了子弹也会半路消失
+function bulletLife(id, st, speed){
+  const spd = speed || st.speed || 600;
+  const need = (REACH_MIN[id] || 300) * rangeMul() / spd;
+  return Math.max(st.life || 0, need);
+}
 function engageRange(id, st){
   const rm = rangeMul();
+  const floor = REACH_MIN[id] || 0;
   switch (id){
-    case 'blade':   return st.speed * (st.life||0.55) * rm + 18;
-    case 'shotgun': return st.speed * st.life * rm + 14;
+    case 'blade':   return Math.max(st.speed * (st.life||0.55) + 18, floor) * rm;
+    case 'smg':     return Math.max(st.speed * (st.life||0.5) + 16, floor) * rm;
+    case 'shotgun': return Math.max(st.speed * st.life + 14, floor) * rm;
     case 'cannon':  return 430 * rm;
     case 'boomer':  return screenRadius() * st.reach * rm + 40;
-    case 'bolt':    return st.range * rm;
+    case 'bolt':    return Math.max(st.range, floor) * rm;
     case 'nova':    return st.radius + 6;
-    case 'flame':   return st.range * rm;
+    case 'flame':   return Math.max(st.range, floor) * rm;
     case 'missile': return 460 * rm;
-    case 'strike':  return 9999;         // 呼叫炮火支援，有敌人就落
+    case 'strike':  return 620 * rm;     // 炮火支援也要目标在射程内
     default:        return 320 * rm;
   }
 }
-function weaponStat(id){
-  const lv = S.weaponLv[id] || 0;
-  return lv > 0 ? WEAPONS[id].levels[lv-1] : null;
+function slotStat(id){
+  const i = firstSlotOf(id);
+  if (i < 0) return null;
+  const sl = S.slots[i];
+  return WEAPONS[id].levels[sl.lv-1] || null;
 }
+function weaponStat(id){ return slotStat(id); }
 function xpForLevel(lv){ return RULESET.xp.base + (lv-1)*RULESET.xp.step; }
 function enemyHpScale(){
   const w = S.wave - 1;
@@ -741,25 +795,77 @@ function enemyDmgScale(){ return 1 + 0.08*(S.wave-1); }
    4. 音效
    ========================================================= */
 let actx = null;
+// A 小调五声音阶（A C D E G）：和 BGM 的 Am-F-C-G 都不打架
+const PENTA = [0, 3, 5, 7, 10];
+function pentaHz(step){
+  const i = ((step % PENTA.length) + PENTA.length) % PENTA.length;
+  const oct = Math.floor(step / PENTA.length);
+  return 440 * Math.pow(2, (57 + PENTA[i] + 12*oct - 69) / 12);   // 从 A3 往上
+}
+function sfxNoise(t, hz, dur, vol, q){
+  if (!BGM.noise) return;
+  const src = actx.createBufferSource(); src.buffer = BGM.noise;
+  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q || 1.3;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(actx.destination);
+  src.start(t); src.stop(t + dur + 0.01);
+}
+let lastKillT = 0;
+// 把音效往 BGM 的十六分格点上贴一下（最多等 45ms），听起来就像打击乐的一部分
+function beatAlign(t){
+  if (!BGM.playing || !BGM.nextT) return t;
+  const grid = 60 / (BGM.boss ? 150 : 132) / 4;
+  const d = (((BGM.nextT - t) % grid) + grid) % grid;
+  return d <= 0.045 ? t + d : t;
+}
+
 function sfx(kind){
   if (S.muted) return;
   try{
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
+    if (!BGM.noise){ try { bgmInit(); } catch(e){} }
     const t = actx.currentTime;
+    // 枪声 / 命中：噪声瞬态，机械感，不跟 BGM 抢音高
+    if (kind === 'shoot'){
+      if (t - (sfx.lastShoot || 0) < 0.028) return;
+      sfx.lastShoot = t;
+      sfxNoise(t, 2600, 0.035, 0.020, 1.1); return;
+    }
+    if (kind === 'hit'){ sfxNoise(t, 1500, 0.03, 0.016, 0.9); return; }
+    // 击杀：五声音阶短音，连击越高音越高，落在 BGM 的调上
+    if (kind === 'kill' || kind === 'killBig'){
+      if (t - lastKillT < 0.022) return;
+      lastKillT = t;
+      const big = kind === 'killBig';
+      const step = Math.min(9, Math.floor((S.combo || 0) / 4));
+      const f = pentaHz(step + (big ? -3 : 0)) * (big ? 0.5 : 1);
+      const tq = beatAlign(t);          // 卡在鼓点上
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, tq);
+      o.frequency.exponentialRampToValueAtTime(f * (big ? 0.7 : 0.94), tq + (big ? 0.16 : 0.055));
+      g.gain.setValueAtTime(0.0001, tq);
+      g.gain.exponentialRampToValueAtTime(big ? 0.062 : 0.032, tq + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, tq + (big ? 0.2 : 0.07));
+      o.connect(g); g.connect(actx.destination);
+      o.start(tq); o.stop(tq + (big ? 0.22 : 0.09));
+      sfxNoise(tq, big ? 900 : 1900, big ? 0.09 : 0.03, big ? 0.045 : 0.012, 1.0);
+      return;
+    }
     const o = actx.createOscillator(), g = actx.createGain();
     o.connect(g); g.connect(actx.destination);
     let f0 = 440, f1 = 220, dur = 0.08, type = 'square', vol = 0.03;
-    if (kind === 'hit')   { f0=240; f1=120; dur=0.05; type='triangle'; vol=0.026; }
-    if (kind === 'shoot') { f0=720; f1=380; dur=0.055; type='square'; vol=0.016; }
     if (kind === 'boom')  { f0=170; f1=45; dur=0.3; type='sawtooth'; vol=0.07; }
     if (kind === 'hurt')  { f0=160; f1=60; dur=0.22; type='sawtooth'; vol=0.07; }
-    if (kind === 'gem')   { f0=880; f1=1240; dur=0.05; type='sine'; vol=0.02; }
-    if (kind === 'eshot') { f0=300; f1=180; dur=0.12; type='sine'; vol=0.03; }
-    if (kind === 'level') { f0=520; f1=1040; dur=0.3; type='triangle'; vol=0.055; }
+    if (kind === 'gem')   { f0=pentaHz(7); f1=pentaHz(9); dur=0.05; type='sine'; vol=0.016; }
+    if (kind === 'eshot') { sfxNoise(t, 700, 0.1, 0.022, 1.6); return; }
+    if (kind === 'level') { f0=pentaHz(2); f1=pentaHz(7); dur=0.3; type='triangle'; vol=0.05; }
     if (kind === 'boss')  { f0=90; f1=40; dur=0.7; type='sawtooth'; vol=0.09; }
-    if (kind === 'coin')  { f0=1200; f1=1600; dur=0.06; type='sine'; vol=0.02; }
-    if (kind === 'clear') { f0=660; f1=1320; dur=0.24; type='sine'; vol=0.05; }
+    if (kind === 'coin')  { f0=pentaHz(9); f1=pentaHz(12); dur=0.06; type='sine'; vol=0.018; }
+    if (kind === 'clear') { f0=pentaHz(5); f1=pentaHz(10); dur=0.24; type='sine'; vol=0.045; }
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(30,f1), t+dur);
@@ -835,16 +941,28 @@ function bgmStep(step, t){
   const s = step % 16;
   const root = BGM_ROOTS[bar];
   const K = BGM.boss ? 1.15 : 1;
-  if (s === 0 || s === 6 || s === 10 || (BGM.boss && s === 14)) bKick(t, 0.55 * K);
-  if (s === 4 || s === 12) bNoiseHit(t, 0.20 * K, 1900, 0.14, true);      // 军鼓
-  if (s % 2 === 1) bNoiseHit(t, (s % 4 === 3 ? 0.065 : 0.042), 8200, 0.045, false); // 踩镲
-  if (s % 2 === 0){                                                        // 贝斯
+  // 底鼓：主拍 + 反拍推进（十六分格 0 3 6 8 11 14）
+  if (s === 0 || s === 6 || s === 8 || s === 11) bKick(t, 0.58 * K);
+  else if (s === 3 || s === 14) bKick(t, 0.36 * K);
+  // 军鼓：2、4 拍，第三小节末尾加一个十六分滚奏做推进
+  if (s === 4 || s === 12) bNoiseHit(t, 0.21 * K, 1900, 0.14, true);
+  if (bar === 3 && (s === 13 || s === 15)) bNoiseHit(t, 0.12 * K, 2200, 0.07, true);
+  // 踩镲：每个十六分都有，强弱交替 -> 明显的"跑起来"的律动
+  bNoiseHit(t, (s % 4 === 0 ? 0.060 : s % 2 === 0 ? 0.040 : 0.026), 9000, 0.035, false);
+  // 贝斯：八分音符律动，6/14 挑高八度
+  if (s % 2 === 0){
     const oct = (s === 6 || s === 14) ? 12 : 0;
-    bTone(t, mtof(root + oct), 0.15, 0.17, 'sawtooth', 420);
+    bTone(t, mtof(root + oct), 0.11, 0.18, 'sawtooth', 480);
   }
-  if (s % 4 === 2){                                                        // 琶音
-    const i = Math.floor(s / 4) % 4;
-    bTone(t, mtof(root + 12 + BGM_TRIAD[i] + (bar % 2 ? 12 : 0)), 0.2, 0.05 * K, 'triangle', 3400);
+  // 和弦垫：每小节头一拍轻轻铺一下，把调性钉住
+  if (s === 0){
+    bTone(t, mtof(root + 12 + BGM_TRIAD[0]), 0.5, 0.045, 'triangle', 1800);
+    bTone(t, mtof(root + 12 + BGM_TRIAD[2]), 0.5, 0.038, 'triangle', 1800);
+  }
+  // 琶音：每两格一跳，高八度，给"电子感"的亮面
+  if (s % 2 === 0){
+    const i = Math.floor(s / 2) % 4;
+    bTone(t, mtof(root + 24 + BGM_TRIAD[i]), 0.09, 0.030 * K, 'triangle', 4200);
   }
 }
 
@@ -987,6 +1105,7 @@ function spawnEnemy(typeId, opts){
     isBoss: typeId === 'boss' || typeId === 'final',
     ranged: !!T.ranged,
     atkRange: T.atkRange || 0,
+    sight: (T.sight || 300) * (elite ? 1.15 : 1),
     atkCd: rand(0.8, 1.8),
     charge: 0,
     windup: T.windup || 0.4,
@@ -1095,6 +1214,8 @@ function killEnemy(e){
   S.comboT = 1.6;
   S.comboDirty = true;
   burst(e.x, e.y, e.color, e.isBoss ? 34 : 9, e.isBoss ? 320 : 160);
+  if (e.isBoss) sfx('boom');
+  else sfx(e.elite ? 'killBig' : 'kill');
   if (S.decals.length > 130) S.decals.shift();
   S.decals.push({ x:e.x, y:e.y, r: rand(6,14), a: rand(.16,.36), rot: rand(0,TAU) });
   if (e.isBoss){
@@ -1107,6 +1228,13 @@ function killEnemy(e){
     showBanner('血 色 主 教 已 陨 落');
   } else {
     S.gems.push({ x:e.x, y:e.y, v:e.xp, r:e.elite ? 5.4 : 3.6, life:0 });
+    // 嗜血弹芯：击杀吸血，残血时翻倍
+    const leechLv = passive('leech');
+    if (leechLv > 0 && S.player.hp < S.player.maxHp){
+      const low = S.player.hp < S.player.maxHp * 0.3;
+      const heal = 0.5 * leechLv * (low ? 2 : 1) * (e.elite ? 4 : 1);
+      S.player.hp = Math.min(S.player.maxHp, S.player.hp + heal);
+    }
     addGold(e.elite ? 2 : 1);
     if (Math.random() < RULESET.drop.healChance){
       S.player.hp = Math.min(S.player.maxHp, S.player.hp + RULESET.drop.healAmount);
@@ -1180,43 +1308,96 @@ function segDist2(x1,y1,x2,y2,cx,cy){
   return (cx-px)*(cx-px) + (cy-py)*(cy-py);
 }
 
-function gunSide(id){
-  const ids = [];
-  if (ownedW('blade')) ids.push('blade');
-  if (ownedW('shotgun')) ids.push('shotgun');
-  const i = ids.indexOf(id);
-  return i <= 0 ? 1 : -1;
+/* ---------- 武器浮空布局：所有武器环绕角色悬浮在固定半径外 ---------- */
+const FLOAT_GUNS = ['blade', 'smg', 'shotgun'];
+const FLOAT_PROPS = ['flame', 'missile', 'cannon'];
+// 只有「能打弹幕」的武器才浮在角色周围；范围/召唤/瞬发类挂在背后的装备架上
+const RING_IDS = ['blade', 'smg', 'shotgun', 'flame', 'missile', 'cannon', 'boomer'];
+const PACK_IDS = ['nova', 'orbit', 'bolt', 'strike'];
+// 每把武器从「浮空位置」再往前伸出的枪口长度
+const MUZZLE_ADV = { blade:16, smg:20, shotgun:16, flame:14, missile:18, cannon:14, strike:11, bolt:13, boomer:8 };
+
+function floatWeaponIds(){ return FLOAT_GUNS.concat(FLOAT_PROPS).filter(ownedW); }
+
+// 环绕武器（RING_IDS）按持有数量等角距排开，位置固定不公转
+function ringRank(i){
+  const idxs = [];
+  for (let k=0;k<S.slots.length;k++){
+    const sl = S.slots[k];
+    if (sl && RING_IDS.indexOf(sl.id) >= 0) idxs.push(k);
+  }
+  return { rank: idxs.indexOf(i), n: idxs.length };
+}
+function SLOT_ANGLE(i){
+  const { rank, n } = ringRank(i);
+  if (rank < 0) return -Math.PI/2;
+  return -Math.PI/2 + (rank / Math.max(1, n)) * TAU;
+}
+const RING_RADIUS = 46;   // 所有武器统一到同一个环绕半径，位置距离完全一致
+function slotRadius(){ return RING_RADIUS; }
+function slotAnchor(idx){
+  const a = SLOT_ANGLE(idx), r = slotRadius(idx);
+  return { x: S.player.x + Math.cos(a)*r, y: S.player.y + Math.sin(a)*r };
+}
+function floatSlots(){
+  const out = [];
+  for (let i=0;i<S.slots.length;i++){
+    const slot = S.slots[i];
+    if (!slot || RING_IDS.indexOf(slot.id) < 0) continue;
+    const anchor = slotAnchor(i);
+    const a = SLOT_ANGLE(i);
+    out.push({
+      idx:i, id:slot.id, a, gun: FLOAT_GUNS.indexOf(slot.id) >= 0,
+      x: anchor.x, y: anchor.y,
+      rot: (slot.aim === null || slot.aim === undefined) ? a : slot.aim,
+      scale: FLOAT_GUNS.indexOf(slot.id) >= 0 ? 1.02 : 0.96
+    });
+  }
+  return out;
+}
+function floatSlot(key){
+  if (typeof key === 'number') return floatSlots().find(s => s.idx === key) || null;
+  const i = firstSlotOf(key);
+  return i < 0 ? null : (floatSlots().find(s => s.idx === i) || null);
 }
 
-function muzzlePoint(id, ang){
+// 枪口：浮空位置 + 沿这把武器自己的朝向伸出的枪管长度
+function muzzlePoint(key, ang){
+  const sl = floatSlot(key);
   const P = S.player;
-  const side = gunSide(id);
-  const perp = ang + Math.PI/2;
-  if (id === 'blade')
-    return { x: P.x + Math.cos(perp)*10*side + Math.cos(ang)*34, y: P.y + Math.sin(perp)*10*side + Math.sin(ang)*34 };
-  if (id === 'shotgun')
-    return { x: P.x + Math.cos(perp)*10*side + Math.cos(ang)*27, y: P.y + Math.sin(perp)*10*side + Math.sin(ang)*27 };
-  if (id === 'cannon')
-    return { x: P.x - Math.cos(ang)*22, y: P.y - Math.sin(ang)*22 };
-  if (id === 'boomer')
-    return { x: P.x + Math.cos(ang)*30, y: P.y + Math.sin(ang)*30 };
-  return { x: P.x, y: P.y };
+  if (!sl){
+    if (key === 'boomer') return { x: P.x + Math.cos(ang || 0)*30, y: P.y + Math.sin(ang || 0)*30 };
+    return { x: P.x, y: P.y };
+  }
+  const adv = MUZZLE_ADV[sl.id] || 12;
+  const dir = sl.rot;
+  return { x: sl.x + Math.cos(dir)*adv, y: sl.y + Math.sin(dir)*adv };
 }
+// 出生点保护：目标比枪口还近时，把弹道起点拉回到目标前方 16px，
+// 否则子弹会从敌人背后起飞、直接打空（浮空武器半径越大越明显）
+function shotOrigin(mz, ang, tg){
+  if (!tg) return mz;
+  const d = Math.hypot(tg.x - mz.x, tg.y - mz.y);
+  if (d >= 16) return mz;
+  return { x: tg.x - Math.cos(ang)*16, y: tg.y - Math.sin(ang)*16 };
+}
+// 开火时优先用「正在开火的那个槽」
+function muzArg(fallback){ return (WCTX.idx === null || WCTX.idx === undefined) ? fallback : WCTX.idx; }
 
 function fireBlade(st){
-  const baseAng = shootAngle();
-  const tg = nearestEnemy(S.player.x, S.player.y, 900);
-  let mz0 = muzzlePoint('blade', baseAng);
+  const baseAng = WCTX.ang !== undefined && WCTX.id ? WCTX.ang : shootAngle();
+  const tg = (WCTX.id ? WCTX.tg : null) || nearestEnemy(S.player.x, S.player.y, 900);
+  let mz0 = muzzlePoint(muzArg('blade'), baseAng);
   // 贴脸时枪口已经越过目标，则回退到身体出弹，避免子弹反向
   if (tg && Math.hypot(tg.x-mz0.x, tg.y-mz0.y) < 54) mz0 = { x:S.player.x, y:S.player.y };
   // 从枪口重新对准目标，保证弹道正对敌人
   const center = tg ? Math.atan2(tg.y-mz0.y, tg.x-mz0.x) : baseAng;
   for (let i=0;i<st.count;i++){
     const a = center + (i - (st.count-1)/2) * 0.14;
-    const mz = muzzlePoint('blade', a);
+    const mz = shotOrigin(muzzlePoint(muzArg('blade'), a), a, tg);
     S.projectiles.push({ x:mz.x, y:mz.y, px:S.player.x, py:S.player.y,
       vx:Math.cos(a)*st.speed, vy:Math.sin(a)*st.speed,
-      r:7, dmg:st.dmg, pierce:st.pierce, hit:new Set(), life:(st.life||0.55)*rangeMul(), ang:a, kind:'blade' });
+      r:7, dmg:st.dmg, pierce:st.pierce, hit:new Set(), life:bulletLife('blade', st, st.speed), ang:a, kind:'blade' });
   }
   sfx('shoot');
 }
@@ -1239,13 +1420,11 @@ function fireNova(st){
 }
 
 function fireBolt(st){
-  const cands = S.enemies.filter(e => !e.dead &&
-    dist2(e.x,e.y,S.player.x,S.player.y) < Math.pow(st.range*rangeMul(), 2));
-  if (!cands.length) return;
-  cands.sort((a,b) => dist2(a.x,a.y,S.player.x,S.player.y) - dist2(b.x,b.y,S.player.x,S.player.y));
-  const aim0 = aimAngle();
-  const em = { x: S.player.x - Math.cos(aim0)*16, y: S.player.y - Math.sin(aim0)*16 };
-  for (const t of cands.slice(0, st.targets)){
+  const focus = WCTX.tg;
+  if (!focus || focus.dead) return;
+  const cands = [focus];                   // 只打集火目标
+  const em = muzzlePoint(muzArg('bolt'));
+  for (const t of cands.slice(0, 1)){
     damageEnemy(t, st.dmg);
     S.effects.push({ kind:'bolt', x1:em.x, y1:em.y, x2:t.x, y2:t.y, life:0.16, max:0.16 });
     let prev = t, chained = 0;
@@ -1267,10 +1446,10 @@ function fireBolt(st){
 }
 
 function fireBoomer(st){
-  const baseAng = shootAngle();
+  const baseAng = WCTX.id ? WCTX.ang : shootAngle();
   for (let i=0;i<st.count;i++){
     const a = baseAng + (i-(st.count-1)/2) * 0.5;
-    const mz = muzzlePoint('boomer', a);
+    const mz = muzzlePoint(muzArg('boomer'), a);
     S.projectiles.push({ kind:'boom', x:mz.x, y:mz.y,
       vx:Math.cos(a)*st.speed, vy:Math.sin(a)*st.speed,
       r:13, dmg:st.dmg, out:true, t:0, reach:st.reach*rangeMul(), back:st.back,
@@ -1280,47 +1459,58 @@ function fireBoomer(st){
 }
 
 function fireCannon(st){
-  const reach = 450 * rangeMul();
-  const cands = S.enemies.filter(e => !e.dead && dist2(e.x,e.y,S.player.x,S.player.y) < reach*reach);
-  if (!cands.length) return;
-  cands.sort((a,b) => dist2(a.x,a.y,S.player.x,S.player.y) - dist2(b.x,b.y,S.player.x,S.player.y));
-  for (let i=0;i<st.count;i++){
-    const t = cands[Math.min(i*2, cands.length-1)];
-    const d = Math.hypot(t.x-S.player.x, t.y-S.player.y);
-    const a0 = Math.atan2(t.y-S.player.y, t.x-S.player.x);
-    const mz = muzzlePoint('cannon', a0);
-    S.projectiles.push({ kind:'shell', x:mz.x, y:mz.y, sx:mz.x, sy:mz.y,
-      tx:t.x, ty:t.y, t:0, dur: Math.max(0.22, d/560), r:8, dmg:st.dmg, blast:st.radius, ang:0 });
-  }
+  const t = WCTX.tg;                       // 只打集火目标
+  if (!t || t.dead) return;
+  const d = Math.hypot(t.x-S.player.x, t.y-S.player.y);
+  const a0 = Math.atan2(t.y-S.player.y, t.x-S.player.x);
+  const mz = muzzlePoint(muzArg('cannon'), a0);
+  S.projectiles.push({ kind:'shell', x:mz.x, y:mz.y, sx:mz.x, sy:mz.y,
+    tx:t.x, ty:t.y, t:0, dur: Math.max(0.22, d/560), r:8, dmg:st.dmg*st.count*0.75, blast:st.radius, ang:0 });
+  sfx('shoot');
+}
+
+function fireSmg(st){
+  const baseAng = WCTX.id ? WCTX.ang : shootAngle();
+  const tg = (WCTX.id ? WCTX.tg : null) || nearestEnemy(S.player.x, S.player.y, 900);
+  let mz0 = muzzlePoint(muzArg('smg'), baseAng);
+  if (tg && Math.hypot(tg.x-mz0.x, tg.y-mz0.y) < 52) mz0 = { x:S.player.x, y:S.player.y };
+  const center = tg ? Math.atan2(tg.y-mz0.y, tg.x-mz0.x) : baseAng;
+  const a = center + rand(-(st.spread||0.05), st.spread||0.05);
+  const mz = shotOrigin(muzzlePoint(muzArg('smg'), a), a, tg);
+  S.projectiles.push({ x:mz.x, y:mz.y, px:S.player.x, py:S.player.y,
+    vx:Math.cos(a)*st.speed, vy:Math.sin(a)*st.speed,
+    r:5, dmg:st.dmg, pierce:st.pierce, hit:new Set(), life:bulletLife('smg', st, st.speed), ang:a, kind:'smg' });
+  S.shake = Math.max(S.shake, 0.7);
   sfx('shoot');
 }
 
 function fireShotgun(st){
-  const baseAng = shootAngle();
-  const tg = nearestEnemy(S.player.x, S.player.y, 900);
-  let mz0 = muzzlePoint('shotgun', baseAng);
+  const baseAng = WCTX.id ? WCTX.ang : shootAngle();
+  const tg = (WCTX.id ? WCTX.tg : null) || nearestEnemy(S.player.x, S.player.y, 900);
+  let mz0 = muzzlePoint(muzArg('shotgun'), baseAng);
   if (tg && Math.hypot(tg.x-mz0.x, tg.y-mz0.y) < 56) mz0 = { x:S.player.x, y:S.player.y };
   const center = tg ? Math.atan2(tg.y-mz0.y, tg.x-mz0.x) : baseAng;
   for (let i=0;i<st.pellets;i++){
     const a = center + rand(-st.spread, st.spread);
     const sp = st.speed * rand(0.9, 1.1);
-    const mz = muzzlePoint('shotgun', a);
+    const mz = shotOrigin(muzzlePoint(muzArg('shotgun'), a), a, tg);
     S.projectiles.push({ kind:'pellet', x:mz.x, y:mz.y, px:S.player.x, py:S.player.y,
-      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:5, dmg:st.dmg, life:st.life*rangeMul(), ang:a, hit:new Set(), pierce:1 });
+      vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:5, dmg:st.dmg, life:bulletLife('shotgun', st, sp), ang:a, hit:new Set(), pierce:1 });
   }
   S.shake = Math.max(S.shake, 1.6);
   sfx('shoot');
 }
 
 function fireFlame(st){
-  const aim = shootAngle();
-  const range = st.range * rangeMul();
+  const aim = WCTX.id ? WCTX.ang : shootAngle();
+  const range = Math.max(st.range, 250) * rangeMul();
   const arc = st.arc;
+  const nz = muzzlePoint(muzArg('flame'), aim);      // 从喷枪喷嘴出火
   for (const e of S.enemies){
     if (e.dead) continue;
-    const d = Math.hypot(e.x-S.player.x, e.y-S.player.y);
+    const d = Math.hypot(e.x-nz.x, e.y-nz.y);
     if (d > range + e.r) continue;
-    const ang = Math.atan2(e.y-S.player.y, e.x-S.player.x);
+    const ang = Math.atan2(e.y-nz.y, e.x-nz.x);
     let dif = Math.abs(((ang - aim + Math.PI*3) % (Math.PI*2)) - Math.PI);
     if (dif > arc + (e.r/Math.max(d,1))) continue;
     damageEnemy(e, st.dmg, 'flame');
@@ -1329,45 +1519,35 @@ function fireFlame(st){
     e.burnDmg = Math.max(e.burnDmg || 0, st.dmg * 0.35);
   }
   // 连续火舌流：每次点火只刷新"燃烧时长"，由渲染端逐帧绘制，避免一闪一闪
-  S.flameStream = { ang:aim, range, arc, t:0.26, seed:(S.flameStream ? S.flameStream.seed : Math.random()*6.28) };
+  S.flameStream = { x:nz.x, y:nz.y, ang:aim, range, arc, t:0.26, seed:(S.flameStream ? S.flameStream.seed : Math.random()*6.28) };
   for (let k=0;k<2;k++){
     const dd = rand(20, range);
     const aa = aim + rand(-arc, arc);
-    S.particles.push({ x:S.player.x + Math.cos(aa)*dd, y:S.player.y + Math.sin(aa)*dd,
+    S.particles.push({ x:nz.x + Math.cos(aa)*dd, y:nz.y + Math.sin(aa)*dd,
       vx:Math.cos(aa)*40, vy:Math.sin(aa)*40 - 20, life:rand(0.2,0.42), max:0.42,
       color: k ? '#ffb347' : '#ff7a2d', size:rand(2,4) });
   }
 }
 
 function fireMissile(st){
-  const cands = S.enemies.filter(e => !e.dead && dist2(e.x,e.y,S.player.x,S.player.y) < 900*900);
+  const t = WCTX.tg;                       // 只打集火目标
   for (let i=0;i<st.count;i++){
-    const t = cands.length ? cands[(Math.random()*cands.length)|0] : null;
     const a0 = t ? Math.atan2(t.y-S.player.y, t.x-S.player.x) : shootAngle();
-    const mz = muzzlePoint('cannon', a0);
+    const mz = shotOrigin(muzzlePoint(muzArg('missile'), a0), a0, t);
     S.projectiles.push({ kind:'missile', x:mz.x, y:mz.y,
       vx:Math.cos(a0)*st.speed, vy:Math.sin(a0)*st.speed,
       r:7, dmg:st.dmg, blast:st.blast, turn:st.turn, life:2.6,
       tgt:t, hit:new Set(), ang:a0 });
   }
-  if (cands.length) sfx('shoot');
+  if (t) sfx('shoot');
 }
 
 function fireStrike(st){
-  const cands = S.enemies.filter(e => !e.dead && !e.isBoss);
-  if (!cands.length) return;
+  const t = WCTX.tg;                       // 只砸集火目标脚下
+  if (!t || t.dead) return;
   for (let i=0;i<st.count;i++){
-    // 优先落到怪最密集的地方
-    const seed = cands[(Math.random()*cands.length)|0];
-    let bx = seed.x, by = seed.y, best = -1;
-    for (const c of cands){
-      if (Math.hypot(c.x-seed.x, c.y-seed.y) > 200) continue;
-      let n = 0;
-      for (const o of cands) if (dist2(o.x,o.y,c.x,c.y) < 90*90) n++;
-      if (n > best){ best = n; bx = c.x; by = c.y; }
-    }
-    S.projectiles.push({ kind:'shell', x:bx, y:by-300, sx:bx, sy:by-300,
-      tx:bx, ty:by, t:0, dur:st.delay, r:9, dmg:st.dmg, blast:st.blast, ang:0, fromAir:true });
+    S.projectiles.push({ kind:'shell', x:t.x, y:t.y-300, sx:t.x, sy:t.y-300,
+      tx:t.x, ty:t.y, t:0, dur:st.delay, r:9, dmg:st.dmg, blast:st.blast, ang:0, fromAir:true });
   }
 }
 
@@ -1390,23 +1570,91 @@ function explode(x, y, radius, dmg, color){
   sfx('boom');
 }
 
+// 每把武器自己的索敌：就近为主，被别人瞄着的目标会被降权，避免全员集火同一个
+function acquireTarget(slotIdx, range){
+  const from = { x:S.player.x, y:S.player.y };   // 以角色为原点算距离，环自转不会让目标乱跳
+  let best = null, bs = Infinity;
+  for (const e of S.enemies){
+    if (e.dead) continue;
+    const d = Math.hypot(e.x - from.x, e.y - from.y);
+    if (d > range) continue;
+    let s = d;
+    for (const sl2 of S.slots){
+      if (sl2 && sl2 !== S.slots[slotIdx] && sl2.tgt === e) s *= 2.4;   // 已被别的武器瞄着，明显降权 -> 各打各的
+    }
+    const cur = S.slots[slotIdx];
+    if (cur && cur.tgt === e) s *= 0.62;                               // 保持锁定，不来回跳
+    if (s < bs){ bs = s; best = e; }
+  }
+  return best;
+}
+// 角度插值（处理 ±π 环绕）
+function angLerp(cur, tgt, t){
+  let d = ((tgt - cur + Math.PI*3) % (Math.PI*2)) - Math.PI;
+  return cur + d * t;
+}
+
+let WCTX = { idx:null, id:null, ang:0, tg:null };
+
+const AIM_TOLERANCE = 0.22;   // 约 12°，武器自身转到这个误差内才开火
+
+// 全场统一索敌：选「离主角最近的敌人」作为集火目标，所有武器一起打它
+function pickFocus(){
+  const cur = S.focusTgt;
+  let best = null, bd = Infinity;
+  for (const e of S.enemies){
+    if (e.dead) continue;
+    if (!inView(e.x, e.y, -22)) continue;    // 只在屏幕内圈（22px 余量）里的敌人才算目标
+    const d = dist2(e.x, e.y, S.player.x, S.player.y);
+    if (d < bd){ bd = d; best = e; }
+  }
+  // 轻微黏性：当前目标还活着、还在场上、还在视野里且没被明显更近的敌人取代，就继续打
+  if (cur && !cur.dead && S.enemies.indexOf(cur) >= 0 && inView(cur.x, cur.y, -22)){
+    const dc = dist2(cur.x, cur.y, S.player.x, S.player.y);
+    if (dc <= bd * 1.25) return cur;
+  }
+  return best;
+}
+
 function updateWeapons(dt){
-  if (S.kick) for (const k in S.kick) S.kick[k] = Math.max(0, S.kick[k] - dt*6.5);
-  for (const id in WEAPONS){
-    const st = weaponStat(id);
+  S.focusTgt = pickFocus();
+  for (let i=0;i<S.slots.length;i++){
+    const slot = S.slots[i];
+    if (!slot) continue;
+    const W = WEAPONS[slot.id];
+    const st = W.levels[slot.lv-1];
     if (!st) continue;
-    if (id === 'orbit') continue;
-    S.cds[id] = (S.cds[id] || 0) - dt;
-    if (S.cds[id] <= 0){
-      // 射程内没有目标 -> 不开火，冷却归零待命
-      if (!nearestEnemy(S.player.x, S.player.y, engageRange(id, st))){
-        S.cds[id] = 0;
+    slot.kick = Math.max(0, (slot.kick || 0) - dt*6.5);
+    if (slot.id === 'orbit') continue;
+    const id = slot.id;
+    const tg = S.focusTgt;                      // 所有武器共用一个集火目标
+    slot.tgt = tg;
+    const inRange = tg ? dist2(tg.x, tg.y, S.player.x, S.player.y) <= Math.pow(engageRange(id, st), 2) : false;
+    // 位置固定在自己的槽上，只转自身去瞄准
+    const anchor = slotAnchor(i);
+    const want = tg ? Math.atan2(tg.y - anchor.y, tg.x - anchor.x) : SLOT_ANGLE(i);
+    if (slot.aim === null || slot.aim === undefined) slot.aim = want;
+    else if (tg) slot.aim = angLerp(slot.aim, want, 1 - Math.pow(0.00002, dt));   // 追目标：快
+    else slot.aim = angLerp(slot.aim, want, 1 - Math.pow(0.06, dt));              // 待机：慢转回朝外
+    slot.aim = Math.atan2(Math.sin(slot.aim), Math.cos(slot.aim));   // 角度规整到 ±π
+    const aimErr = Math.abs(Math.atan2(Math.sin(want - slot.aim), Math.cos(want - slot.aim)));
+    if (!tg) slot.aimNeed = false;
+    else if (slot.aimNeed !== true && slot.aimTgt !== tg) slot.aimNeed = true;   // 新目标 -> 需要转
+    if (slot.aimNeed && aimErr <= AIM_TOLERANCE) slot.aimNeed = false;           // 到位了
+    slot.aimTgt = tg;
+    slot.aiming = !!tg && slot.aimNeed;
+    slot.cd = (slot.cd || 0) - dt;
+    if (slot.cd <= 0){
+      // 没有目标 / 还没转到位 / 目标不在自己射程内 -> 不开火，冷却归零待命
+      if (!tg || slot.aiming || !inRange || !inView(tg.x, tg.y, -22)){
+        slot.cd = 0;
         continue;
       }
-      S.cds[id] = st.cd * cdMulFor(id);
-      S.kick = S.kick || {};
-      S.kick[id] = 1;
+      slot.cd = st.cd * cdMulFor(id);
+      slot.kick = 1;
+      WCTX = { idx:i, id, ang:slot.aim, tg };
       if (id === 'blade') fireBlade(st);
+      else if (id === 'smg') fireSmg(st);
       else if (id === 'nova') fireNova(st);
       else if (id === 'bolt') fireBolt(st);
       else if (id === 'boomer') fireBoomer(st);
@@ -1415,12 +1663,13 @@ function updateWeapons(dt){
       else if (id === 'flame') fireFlame(st);
       else if (id === 'missile') fireMissile(st);
       else if (id === 'strike') fireStrike(st);
+      WCTX = { idx:null, id:null, ang:0, tg:null };
     }
   }
 }
 
 function updateOrbs(dt){
-  const st = weaponStat('orbit');
+  const st = slotStat('orbit');
   if (!st) return;
   S.orbAngle += st.rot * dt;
   for (let i=0;i<st.count;i++){
@@ -1470,6 +1719,16 @@ function endWave(){
   for (const g of S.gems) burst(g.x, g.y, '#8be9ff', 3, 90);
   S.gems.length = 0;
   S.flameStream = null;
+  // 武器状态复位：清掉集火目标（否则会留下已消失敌人的坐标，下一波朝空气开火）、
+  // 冷却归零、瞄准角度回正到"朝外待机"的初始位置
+  S.focusTgt = null;
+  S.slots.forEach((sl, i) => {
+    if (!sl) return;
+    sl.tgt = null; sl.aimTgt = null; sl.aimNeed = false; sl.aiming = false;
+    sl.cd = 0; sl.kick = 0;
+    sl.aim = SLOT_ANGLE(i);                 // 回到槽位朝外的初始角度
+  });
+  S.kick = {};
   addGold(RULESET.waveClearGold(S.wave) + (isEndless() ? S.wave * 2 : 0));
   showBanner('第 ' + S.wave + ' 波 完成');
   sfx('clear');
@@ -1492,13 +1751,21 @@ function openShop(){
 
 function shopPool(){
   const items = [];
+  // 没拥有的武器才能买新的（同名唯一，已拥有只能升级）
   for (const id in WEAPONS){
-    const lv = S.weaponLv[id] || 0;
-    if (lv < WEAPONS[id].levels.length) items.push({ kind:'weapon', id, price: lv === 0 ? 42 : 30 + 10*lv });
+    if (firstSlotOf(id) >= 0) continue;
+    items.push({ kind:'weapon', id, price: 42 });
   }
+  // 已拥有的武器可以升级
+  S.slots.forEach((sl, i) => {
+    if (sl && sl.lv < WEAPONS[sl.id].levels.length) items.push({ kind:'wup', id:sl.id, slot:i, price: 30 + 10*sl.lv });
+  });
   for (const id in PASSIVES){
     const lv = S.passiveLv[id] || 0;
-    if (lv < PASSIVES[id].max) items.push({ kind:'passive', id, price: 24 + 8*lv });
+    if (lv >= PASSIVES[id].max) continue;
+    // 稀有道具：已经拥有就一定出现（可继续升级），未拥有时只有 rare 概率进池
+    if (PASSIVES[id].rare && lv === 0 && Math.random() > PASSIVES[id].rare) continue;
+    items.push({ kind:'passive', id, price: 24 + 8*lv + (PASSIVES[id].rare ? 18 : 0) });
   }
   // 装备全满后，商店才开卖「战术超载」
   if (allMaxed()){
@@ -1515,8 +1782,9 @@ function weigh(pool){
   const bag = [];
   for (const o of pool){
     bag.push(o);
-    const owned = (o.kind === 'weapon' && S.weaponLv[o.id]) || (o.kind === 'passive' && S.passiveLv[o.id]);
-    if (owned) bag.push(o, o);   // 已有装备更容易出现升级
+    // 没有槽位上限后武器会越拿越多，升级卡必须明显更常见，否则等级全被摊薄
+    if (o.kind === 'wup'){ bag.push(o, o, o, o); continue; }
+    if (o.kind === 'passive' && S.passiveLv[o.id]){ bag.push(o, o); continue; }
   }
   for (let i=bag.length-1;i>0;i--){
     const j = (Math.random()*(i+1))|0;
@@ -1525,7 +1793,7 @@ function weigh(pool){
   const out = [], seen = new Set();
   for (const o of bag){
     if (out.length >= 3) break;
-    const k = o.kind + o.id;
+    const k = o.kind + (o.slot === undefined ? '' : o.slot) + o.id;
     if (seen.has(k)) continue;
     seen.add(k); out.push(o);
   }
@@ -1546,9 +1814,12 @@ function renderShop(){
     el.className = 'card' + (o.sold ? ' sold' : '') + (poor && !o.sold ? ' poor' : '');
     let body;
     if (o.kind === 'weapon'){
-      const W = WEAPONS[o.id], cur = S.weaponLv[o.id]||0;
-      const tag = cur === 0 ? '新武器' : `Lv ${cur} → ${cur+1}`;
-      body = `<div class="ic">${W.icon}</div><div><h4>${W.name}<span class="lvtag">${tag}</span>${pips(cur, W.levels.length)}</h4>
+      const W = WEAPONS[o.id];
+      body = `<div class="ic">${W.icon}</div><div><h4>${W.name}<span class="lvtag">新武器</span>${pips(0, W.levels.length)}</h4>
+        <p>${W.desc(0)}</p></div>`;
+    } else if (o.kind === 'wup'){
+      const W = WEAPONS[o.id], cur = S.slots[o.slot] ? S.slots[o.slot].lv : 0;
+      body = `<div class="ic">${W.icon}</div><div><h4>${W.name}<span class="lvtag">Lv ${cur} → ${cur+1}</span>${pips(cur, W.levels.length)}</h4>
         <p>${W.desc(cur)}</p></div>`;
     } else if (o.kind === 'passive'){
       const P = PASSIVES[o.id], cur = S.passiveLv[o.id]||0;
@@ -1573,8 +1844,13 @@ function buyShop(i){
   const o = S.shopOffers[i];
   if (!o || o.sold || S.gold < o.price) return;
   if (o.kind === 'weapon'){
-    S.weaponLv[o.id] = (S.weaponLv[o.id]||0) + 1;
-    S.cds[o.id] = 0.15;
+    addWeapon(o.id, 1);
+  } else if (o.kind === 'wup'){
+    const sl = S.slots[o.slot];
+    if (!sl) return;
+    sl.lv++;
+    sl.cd = Math.min(sl.cd || 0, 0.15);
+    syncWeaponLv();
   } else if (o.kind === 'passive'){
     S.passiveLv[o.id] = (S.passiveLv[o.id]||0) + 1;
     if (o.id === 'vigor'){
@@ -1618,12 +1894,26 @@ function openLevelUp(){
 function rollOffers(){
   const pool = [];
   for (const id in WEAPONS){
-    if ((S.weaponLv[id]||0) < WEAPONS[id].levels.length) pool.push({ kind:'weapon', id });
+    if (firstSlotOf(id) >= 0) continue;          // 已拥有的武器不再发「新武器」卡
+    pool.push({ kind:'weapon', id });
   }
+  S.slots.forEach((sl, i) => {
+    if (sl && sl.lv < WEAPONS[sl.id].levels.length) pool.push({ kind:'wup', id:sl.id, slot:i });
+  });
   for (const id in PASSIVES){
-    if ((S.passiveLv[id]||0) < PASSIVES[id].max) pool.push({ kind:'passive', id });
+    if ((S.passiveLv[id]||0) >= PASSIVES[id].max) continue;
+    if (PASSIVES[id].rare && !(S.passiveLv[id]||0)) continue;   // 稀有道具不走升级卡
+    pool.push({ kind:'passive', id });
   }
-  const out = weigh(pool);
+  let out = weigh(pool);
+  // 新武器一轮最多出一张：没有槽位上限之后，不然等级会被摊薄得很惨
+  let newW = 0;
+  out = out.filter(o => { if (o.kind !== 'weapon') return true; newW++; return newW <= 1; });
+  while (out.length < 3){
+    const cand = pool.filter(o => o.kind !== 'weapon' && !out.some(x => x.kind === o.kind && x.id === o.id && x.slot === o.slot));
+    if (!cand.length) break;
+    out.push(cand[(Math.random()*cand.length)|0]);
+  }
   // 装备池见底后，改成抽「战术超载」——无尽模式越打越强
   const odIds = Object.keys(OVERDRIVE);
   while (out.length < 3){
@@ -1653,9 +1943,12 @@ function renderOffers(){
     const el = document.createElement('div');
     el.className = 'card';
     if (o.kind === 'weapon'){
-      const W = WEAPONS[o.id], cur = S.weaponLv[o.id]||0;
-      const tag = cur === 0 ? '新武器' : `Lv ${cur} → ${cur+1}`;
-      el.innerHTML = `<div class="ic">${W.icon}</div><div><h4>${W.name}<span class="lvtag">${tag}</span>${pips(cur, W.levels.length)}</h4>
+      const W = WEAPONS[o.id];
+      el.innerHTML = `<div class="ic">${W.icon}</div><div><h4>${W.name}<span class="lvtag">新武器</span>${pips(0, W.levels.length)}</h4>
+        <p>${W.desc(0)}</p></div><div class="key">${i+1}</div>`;
+    } else if (o.kind === 'wup'){
+      const W = WEAPONS[o.id], cur = S.slots[o.slot] ? S.slots[o.slot].lv : 0;
+      el.innerHTML = `<div class="ic">${W.icon}</div><div><h4>${W.name}<span class="lvtag">Lv ${cur} → ${cur+1}</span>${pips(cur, W.levels.length)}</h4>
         <p>${W.desc(cur)}</p></div><div class="key">${i+1}</div>`;
     } else if (o.kind === 'passive'){
       const P = PASSIVES[o.id], cur = S.passiveLv[o.id]||0;
@@ -1689,8 +1982,12 @@ function chooseOffer(i){
   const o = S.offers[i];
   if (!o) return;
   if (o.kind === 'weapon'){
-    S.weaponLv[o.id] = (S.weaponLv[o.id]||0) + 1;
-    S.cds[o.id] = 0.15;
+    addWeapon(o.id, 1);                     // 没拥有就获得，已拥有就升级
+  } else if (o.kind === 'wup'){
+    const sl = S.slots[o.slot];
+    if (!sl) return;
+    sl.lv++;
+    syncWeaponLv();
   } else if (o.kind === 'passive'){
     S.passiveLv[o.id] = (S.passiveLv[o.id]||0) + 1;
     if (o.id === 'vigor'){
@@ -1718,6 +2015,12 @@ function addXp(v){
     S.level++;
     S.xpNeed = xpForLevel(S.level);
     S.pendingLevels++;
+    // 升级立即回满血量
+    if (S.player.hp < S.player.maxHp){
+      S.player.hp = S.player.maxHp;
+      addText(S.player.x, S.player.y - 34, '生命回满', '#7dffb0', 15);
+      sfx('gem');
+    }
   }
   // 默认不在战斗中途弹卡：攒到波次结束，选完技能再进商店
   if (S.pendingLevels > 0 && S.phase === 'playing' && RULESET.levelUpTiming === 'instant') openLevelUp();
@@ -1891,11 +2194,14 @@ function update(dt){
     e.x = clamp(e.x, e.r+2, A.w-e.r-2);
     e.y = clamp(e.y, e.r+2, A.h-e.r-2);
 
-    // 屏幕外的敌人不发动攻击（近战与远程都不打）
+    // 屏幕外 + 视野外都不发动攻击（近战与远程都不打）
     const onScreen = inView(e.x, e.y, 26);
+    const sees = d <= e.sight;
+    const canAttack = onScreen && sees;
 
+    if (e.charge > 0 && !sees) e.charge = 0;   // 主角跑出视野，取消蓄力
     // 远程攻击
-    if (e.ranged && onScreen){
+    if (e.ranged && canAttack){
       if (e.charge > 0){
         e.charge -= dt;
         if (e.charge <= 0) fireEnemyPattern(e);
@@ -1908,8 +2214,8 @@ function update(dt){
       }
     }
 
-    // 接触伤害（屏幕外的敌人不参与）
-    if (onScreen && d < e.r + RULESET.player.radius){
+    // 接触伤害（屏幕外 / 视野外的敌人不参与）
+    if (canAttack && d < e.r + RULESET.player.radius){
       hurtPlayer(e.dmg);
       const nx = dx/d, ny = dy/d;
       e.x -= nx*14; e.y -= ny*14;
@@ -1985,7 +2291,7 @@ function update(dt){
         if (e.dead) continue;
         if (dist2(p.x,p.y,e.x,e.y) < (e.r+p.r)*(e.r+p.r)){ hitOne = e; break; }
       }
-      if (hitOne || p.life <= 0 || p.x < 6 || p.x > A.w-6 || p.y < 6 || p.y > A.h-6){
+      if (hitOne || p.life <= 0 || !S.focusTgt || p.x < 6 || p.x > A.w-6 || p.y < 6 || p.y > A.h-6){
         explode(p.x, p.y, p.blast, p.dmg, '#ffb347');
         gone = true;
       }
@@ -2021,6 +2327,7 @@ function update(dt){
       const k = clamp(p.t/p.dur, 0, 1);
       p.x = lerp(p.sx, p.tx, k);
       p.y = lerp(p.sy, p.ty, k);
+      if (!S.focusTgt){ S.projectiles.splice(i,1); continue; }   // 场上没有可见目标，炮弹回收
       if (k >= 1){ explode(p.x, p.y, p.blast, p.dmg, '#ffb347'); S.projectiles.splice(i,1); }
       continue;
     }
@@ -2031,6 +2338,10 @@ function update(dt){
     p.life -= dt;
     if (p.life <= 0) gone = true;
     if (p.x < 6 || p.x > A.w-6 || p.y < 6 || p.y > A.h-6) gone = true;
+    // 直线弹（手枪 / 冲锋枪 / 霰弹）：飞出屏幕、或场上已经没有可见目标就立刻回收
+    if (!gone && (p.kind === 'blade' || p.kind === 'smg' || p.kind === 'pellet')){
+      if (!S.focusTgt || !inView(p.x, p.y, 2)) gone = true;
+    }
     for (const e of S.enemies){
       if (e.dead || gone) continue;
       if (p.hit && p.hit.has(e)) continue;
@@ -2229,23 +2540,10 @@ function drawArena(camX, camY, vw, vh){
       const py = cy*cell + hash2(cx+101,cy-57)*cell*0.8 + 40;
       if (px > A.w-60 || py > A.h-60) continue;
       const kind = hash2(cx-13, cy+91);
+      // 墓碑、枯树等布景已移除，只保留地面污渍与浮尘
+      if (kind < 0.5) continue;
       ctx.save(); ctx.translate(px, py);
-      if (kind < 0.32){
-        ctx.fillStyle = 'rgba(0,0,0,.35)';
-        ctx.beginPath(); ctx.ellipse(2, 8, 15, 6, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#241f33';
-        ctx.beginPath();
-        ctx.moveTo(-10, 8); ctx.lineTo(-10, -12); ctx.arc(0, -12, 10, Math.PI, 0); ctx.lineTo(10, 8);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(150,140,200,.15)'; ctx.lineWidth = 1.4; ctx.stroke();
-        ctx.strokeStyle = 'rgba(170,160,220,.18)';
-        ctx.beginPath(); ctx.moveTo(0,-14); ctx.lineTo(0,0); ctx.moveTo(-5,-9); ctx.lineTo(5,-9); ctx.stroke();
-      } else if (kind < 0.5){
-        ctx.strokeStyle = 'rgba(60,50,80,.7)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(0,-14);
-        ctx.moveTo(0,-4); ctx.lineTo(-12,-18); ctx.moveTo(0,-9); ctx.lineTo(13,-22);
-        ctx.moveTo(-12,-18); ctx.lineTo(-18,-30); ctx.stroke();
-      } else if (kind < 0.7){
+      if (kind < 0.7){
         ctx.fillStyle = 'rgba(90,18,38,.18)';
         ctx.beginPath(); ctx.ellipse(0, 0, 34, 20, kind*3, 0, TAU); ctx.fill();
       } else {
@@ -2286,7 +2584,7 @@ function drawArena(camX, camY, vw, vh){
 
 
 /* ---------------- 角色身上的武器外观 ---------------- */
-const ownedW = id => (S.weaponLv[id] || 0) > 0;
+const ownedW = id => S.slots.some(s => s && s.id === id);
 const kickOf = id => (S.kick && S.kick[id]) || 0;
 
 function aimAngle(){
@@ -2348,6 +2646,50 @@ function drawRifle(kick){
   ctx.restore();
 }
 
+function drawPistol(kick){
+  ctx.save();
+  ctx.translate(-kick*4, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  // 套筒
+  ctx.fillStyle = '#5b6678'; ctx.fillRect(-7, -3.2, 17, 5.4);
+  ctx.strokeStyle = 'rgba(170,200,225,.5)'; ctx.lineWidth = .8;
+  ctx.strokeRect(-7, -3.2, 17, 5.4);
+  // 短枪管
+  ctx.fillStyle = '#7d8a9e'; ctx.fillRect(10, -2, 8, 3.2);
+  // 握把
+  ctx.fillStyle = '#1f2530';
+  ctx.beginPath(); ctx.moveTo(-6,2.2); ctx.lineTo(-1.5,2.2); ctx.lineTo(-3.4,10.5); ctx.lineTo(-8,9.4); ctx.closePath(); ctx.fill();
+  // 准星
+  ctx.fillStyle = 'rgba(120,225,255,.9)';
+  ctx.beginPath(); ctx.arc(-4, -4.6, 1.1, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  muzzleFlash(19, kick);
+  ctx.restore();
+}
+
+function drawSmg(kick){
+  ctx.save();
+  ctx.translate(-kick*2.6, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  // 折叠托
+  ctx.fillStyle = '#454e5c'; ctx.fillRect(-12, -1.4, 7, 2.8);
+  // 机匣
+  ctx.fillStyle = '#5b6678'; ctx.fillRect(-6, -3.4, 16, 6.4);
+  ctx.strokeStyle = 'rgba(170,200,225,.5)'; ctx.lineWidth = .8;
+  ctx.strokeRect(-6, -3.4, 16, 6.4);
+  // 长弹匣
+  ctx.fillStyle = '#1f2530';
+  ctx.beginPath(); ctx.moveTo(-2,3); ctx.lineTo(3.6,3); ctx.lineTo(2.6,13.5); ctx.lineTo(-3,12.5); ctx.closePath(); ctx.fill();
+  // 握把
+  ctx.beginPath(); ctx.moveTo(-5,3); ctx.lineTo(-1.5,3); ctx.lineTo(-3.4,10); ctx.lineTo(-7,9); ctx.closePath(); ctx.fill();
+  // 枪管 + 消焰器
+  ctx.fillStyle = '#7d8a9e'; ctx.fillRect(10, -1.8, 12, 3.4);
+  ctx.fillStyle = '#4d5764'; ctx.fillRect(21, -2.4, 3.6, 4.6);
+  ctx.shadowBlur = 0;
+  muzzleFlash(25, kick);
+  ctx.restore();
+}
+
 function drawShotgun(kick){
   ctx.save();
   ctx.translate(-kick*4.5, 0);
@@ -2371,115 +2713,260 @@ function drawShotgun(kick){
   ctx.restore();
 }
 
-function gunSlots(){
-  const aim = aimAngle();
-  const ids = [];
-  if (ownedW('blade')) ids.push('blade');
-  if (ownedW('shotgun')) ids.push('shotgun');
-  return ids.map((id, i) => {
-    const side = i === 0 ? 1 : -1;
-    return {
-      id,
-      hx: Math.cos(aim + Math.PI/2*side) * 19,
-      hy: Math.sin(aim + Math.PI/2*side) * 19,
-      a2: aim + side * 0.13
-    };
+
+function drawSlotWeapon(sl){
+  const k = sl.kick || 0;
+  const bob = Math.sin(S.time*2.2 + sl.idx*1.9) * 1.7;
+  const pop = 1 + 0.10*k;
+  ctx.save();
+  ctx.translate(sl.x, sl.y + bob);
+  // 悬浮底座：一枚冷光弧托着武器（不是一圈圈光环）
+  ctx.save();
+  ctx.globalAlpha = 0.5 + 0.12*Math.sin(S.time*2.6 + sl.idx);
+  const grd = ctx.createLinearGradient(-16, 12, 16, 12);
+  grd.addColorStop(0, 'rgba(120,225,255,0)');
+  grd.addColorStop(.5, 'rgba(140,235,255,.55)');
+  grd.addColorStop(1, 'rgba(120,225,255,0)');
+  ctx.strokeStyle = grd; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(0, 11, 15, 4.2, 0, Math.PI*0.06, Math.PI*0.94); ctx.stroke();
+  ctx.restore();
+  // 开火瞬间的一圈冲击光环
+  if (k > 0.02){
+    ctx.strokeStyle = 'rgba(150,235,255,' + (0.5*k) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0,0, 12 + (1-k)*10, 0, TAU); ctx.stroke();
+  }
+  ctx.rotate(sl.rot);
+  ctx.scale(sl.scale*pop, sl.scale*pop);
+  if (sl.id === 'blade') drawPistol(k);
+  else if (sl.id === 'smg') drawSmg(k);
+  else if (sl.id === 'shotgun') drawShotgun(k);
+  else if (sl.id === 'flame') drawFlamer(k);
+  else if (sl.id === 'missile') drawMissilePod(k);
+  else if (sl.id === 'cannon') drawMortarHand(k);
+  else if (sl.id === 'strike') drawRadio(k);
+  else if (sl.id === 'bolt') drawEmpWand(k);
+  else if (sl.id === 'nova') drawNova(k);
+  else if (sl.id === 'boomer') drawScoutUnit(k);
+  else if (sl.id === 'orbit'){ ctx.save(); ctx.rotate(Math.PI/2); drawDrone(0, 0, 0, 0.9, false); ctx.restore(); }
+  ctx.restore();
+}
+
+// 震爆弹：一挂三联震爆雷 + 蓄能脉冲
+function drawNova(k){
+  ctx.save();
+  ctx.translate(-k*3, 0);
+  for (let i=0;i<3;i++){
+    const gx = -6 + i*6, gy = (i % 2 === 0 ? -2.4 : 2.4);
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+    ctx.fillStyle = '#39414d';
+    ctx.beginPath(); ctx.arc(gx, gy, 3.1, 0, TAU); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(160,195,225,.5)'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.arc(gx, gy, 3.1, 0, TAU); ctx.stroke();
+    // 引信
+    ctx.fillStyle = '#8a6a3a';
+    ctx.fillRect(gx-1.3, gy-5.2, 2.6, 2.4);
+  }
+  // 蓄能核心
+  const pulse = 0.55 + 0.45*Math.sin(S.time*9);
+  ctx.fillStyle = 'rgba(150,235,255,' + pulse + ')';
+  ctx.shadowColor = '#5ce1ff'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(9, 0, 2.3, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// 侦察无人机（停靠位）
+function drawScoutUnit(k){
+  ctx.save();
+  ctx.translate(-k*2, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  ctx.fillStyle = '#3d4653';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-7,-3.4,14,6.8,2.6); else ctx.rect(-7,-3.4,14,6.8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(160,195,225,.45)'; ctx.lineWidth = .8; ctx.stroke();
+  // 桨臂
+  ctx.strokeStyle = '#5b6675'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-6,-3.4); ctx.lineTo(-11,-6.6);
+  ctx.moveTo(6,-3.4); ctx.lineTo(11,-6.6);
+  ctx.moveTo(-6,3.4); ctx.lineTo(-11,6.6);
+  ctx.moveTo(6,3.4); ctx.lineTo(11,6.6);
+  ctx.stroke();
+  // 旋翼
+  const spin = (S.time*18) % 1;
+  ctx.strokeStyle = 'rgba(140,220,255,' + (0.35 + 0.25*Math.sin(S.time*20)) + ')';
+  for (const [px,py] of [[-11,-6.6],[11,-6.6],[-11,6.6],[11,6.6]]){
+    ctx.beginPath(); ctx.ellipse(px, py, 3.4, 1.1*(0.4+spin), 0, 0, TAU); ctx.stroke();
+  }
+  // 镜头
+  ctx.fillStyle = 'rgba(120,225,255,.9)';
+  ctx.shadowColor = '#5ce1ff'; ctx.shadowBlur = 7;
+  ctx.beginPath(); ctx.arc(4, 0, 1.6, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// 不发射弹幕的装备挂在背后的战术背包上（三个模块位）
+function drawBackPack(){
+  const P = S.player;
+  const list = [];
+  for (const sl of S.slots) if (sl && PACK_IDS.indexOf(sl.id) >= 0) list.push(sl);
+  if (!list.length) return;
+  ctx.save();
+  ctx.translate(P.x, P.y);
+  ctx.rotate(aimAngle());
+  const bob = Math.sin(S.time*2.6)*0.8;
+  // 背包主体
+  ctx.save();
+  ctx.translate(-20, bob);
+  ctx.fillStyle = '#2b323d';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-7, -9, 14, 18, 3); else ctx.rect(-7,-9,14,18);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(150,200,235,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  // 模块灯
+  list.forEach((sl, i) => {
+    const y = -6 + i * 6;
+    const col = sl.id === 'nova' ? '#ffcf6b' : sl.id === 'bolt' ? '#7de8ff'
+              : sl.id === 'orbit' ? '#8cffb0' : '#ff9d6b';
+    const on = 0.55 + 0.45*Math.sin(S.time*6 + i*2.1);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = on;
+    ctx.beginPath(); ctx.arc(-2, y, 1.9, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(160,200,230,.25)'; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.arc(-2, y, 3.2, 0, TAU); ctx.stroke();
   });
+  // 天线
+  ctx.strokeStyle = '#5b6675'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(4, -8); ctx.lineTo(9, -15); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
 }
 
 function drawLoadoutBack(){
-  const P = S.player;
-  const aim = aimAngle();
-  const slots = gunSlots();
+  drawBackPack();
+  for (const sl of floatSlots()) if (sl.y < S.player.y) drawSlotWeapon(sl);
+}
+
+/* ---------- 非枪械武器的手持道具 ---------- */
+function drawFlamer(kick){
   ctx.save();
-  ctx.translate(P.x, P.y);
+  ctx.translate(-kick*3, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.moveTo(-13, 5); ctx.quadraticCurveTo(-6, 9, 0, 4.5); ctx.stroke();
+  ctx.fillStyle = '#2f3742';
+  ctx.beginPath(); ctx.rect(-9, -2.4, 12, 5); ctx.fill();
+  ctx.fillStyle = '#5a6674';
+  ctx.beginPath(); ctx.rect(-1, -1.8, 9, 3.4); ctx.fill();
+  ctx.fillRect(7.4, -2.6, 3.6, 5);
+  ctx.fillStyle = '#1f2530';
+  ctx.beginPath(); ctx.moveTo(-8, 2.4); ctx.lineTo(-4, 2.4); ctx.lineTo(-6, 8); ctx.lineTo(-9.6, 7); ctx.closePath(); ctx.fill();
+  // 常燃引火
+  const f = 0.7 + 0.3*Math.sin(S.time*14);
+  ctx.fillStyle = 'rgba(255,170,90,' + (0.75*f) + ')';
+  ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(16 + 2*f, 0); ctx.lineTo(11, 0); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(13, 0, 2.4, 1.7, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,235,180,.9)';
+  ctx.beginPath(); ctx.arc(11.4, 0, 1.2, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
 
-  // 手臂（先画，被身体压住一半，只露出外侧一截）
-  for (const sl of slots){
-    ctx.strokeStyle = '#2b8aa5'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(sl.hx*0.45, sl.hy*0.45); ctx.lineTo(sl.hx, sl.hy); ctx.stroke();
-    ctx.strokeStyle = '#79cfe8'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(sl.hx*0.45, sl.hy*0.45); ctx.lineTo(sl.hx, sl.hy); ctx.stroke();
+// 追踪导弹：肩扛发射筒
+function drawMissilePod(kick){
+  ctx.save();
+  ctx.translate(-kick*5, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  ctx.fillStyle = '#3a424e';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-14, -3.4, 26, 6.8, 2) : ctx.rect(-14, -3.4, 26, 6.8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(160,195,225,.45)'; ctx.lineWidth = .9; ctx.stroke();
+  // 弹头
+  ctx.fillStyle = '#b8433f';
+  ctx.beginPath(); ctx.moveTo(12, -2.6); ctx.lineTo(18, 0); ctx.lineTo(12, 2.6); ctx.closePath(); ctx.fill();
+  // 握把 + 瞄具
+  ctx.fillStyle = '#1f2530';
+  ctx.beginPath(); ctx.moveTo(-6, 3); ctx.lineTo(-2.4, 3); ctx.lineTo(-4, 9); ctx.lineTo(-7.4, 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#4d5764'; ctx.fillRect(-2, -6.2, 6, 2.2);
+  ctx.fillStyle = 'rgba(120,225,255,.9)';
+  ctx.beginPath(); ctx.arc(5, -7.4, 1.2, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// 迫击炮：手持炮管
+function drawMortarHand(kick){
+  ctx.save();
+  ctx.translate(-kick*6, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  ctx.fillStyle = '#333b46';
+  ctx.fillRect(-12, -2.8, 24, 5.6);
+  ctx.strokeStyle = 'rgba(160,195,225,.4)'; ctx.lineWidth = .9;
+  ctx.strokeRect(-12, -2.8, 24, 5.6);
+  ctx.fillStyle = '#4d5764';
+  ctx.fillRect(10, -3.8, 4.6, 7.6);
+  ctx.fillStyle = '#1f2530';
+  ctx.beginPath(); ctx.moveTo(-6, 2.6); ctx.lineTo(-2, 2.6); ctx.lineTo(-3.6, 9); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,180,80,.85)';
+  ctx.beginPath(); ctx.arc(-11, 0, 1.3, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// 炮击支援：手持电台 / 信号枪
+function drawRadio(kick){
+  ctx.save();
+  ctx.translate(-kick*1.4, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  ctx.fillStyle = '#3d4653';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-6, -4.6, 11, 12, 2); else ctx.rect(-6, -4.6, 11, 12);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(160,195,225,.45)'; ctx.lineWidth = .8; ctx.stroke();
+  // 天线
+  ctx.strokeStyle = '#7d8a9e'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(2, -4.6); ctx.lineTo(4, -13); ctx.stroke();
+  // 屏幕 + 闪烁指示灯
+  ctx.fillStyle = 'rgba(120,225,255,.75)';
+  ctx.fillRect(-4, -2.6, 7, 3);
+  const blink = Math.sin(S.time*7) > 0;
+  ctx.fillStyle = blink ? '#ff6b6b' : 'rgba(255,107,107,.25)';
+  ctx.beginPath(); ctx.arc(-3, 4, 1.3, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// 电磁脉冲：手持发射杆
+function drawEmpWand(kick){
+  ctx.save();
+  ctx.translate(-kick*2, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3;
+  ctx.fillStyle = '#2f3742';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-7, -2.2, 12, 4.4, 1.6); else ctx.rect(-7, -2.2, 12, 4.4);
+  ctx.fill();
+  ctx.fillStyle = '#7d8a9e';
+  ctx.fillRect(4, -1.3, 11, 2.6);
+  // 线圈
+  for (let i=0;i<3;i++){
+    ctx.strokeStyle = 'rgba(120,230,255,.55)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(8 + i*2.6, 0, 2.4, 0, TAU); ctx.stroke();
   }
-
-  // 电磁脉冲：背后的发生器 + 天线
-  if (ownedW('bolt')){
-    ctx.save();
-    ctx.rotate(aim);
-    ctx.translate(-18, 0);
-    ctx.scale(0.85, 0.85);
-    ctx.fillStyle = '#2f3742';
-    ctx.beginPath(); ctx.rect(-6,-7,12,14); ctx.fill();
-    ctx.strokeStyle = 'rgba(150,200,235,.45)'; ctx.lineWidth = .9; ctx.stroke();
-    ctx.strokeStyle = '#5b6675'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-2,-7); ctx.lineTo(-4,-17); ctx.moveTo(3,-7); ctx.lineTo(5,-15); ctx.stroke();
-    const pulse = 0.55 + 0.45*Math.sin(S.time*9);
-    ctx.fillStyle = 'rgba(120,230,255,' + pulse + ')';
-    ctx.shadowColor = '#5ce1ff'; ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.arc(0, -1, 2.1, 0, TAU); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.restore();
-  }
-
-  // 迫击炮：斜挂背后
-  if (ownedW('cannon')){
-    ctx.save();
-    ctx.rotate(aim - 2.15);
-    ctx.translate(-6, 0);
-    ctx.scale(0.82, 0.82);
-    ctx.fillStyle = '#333b46';
-    ctx.fillRect(-16, -2.6, 30, 5.2);
-    ctx.strokeStyle = 'rgba(160,195,225,.4)'; ctx.lineWidth = .9;
-    ctx.strokeRect(-16, -2.6, 30, 5.2);
-    ctx.fillStyle = '#4d5764';
-    ctx.fillRect(11, -3.4, 5, 6.8);
-    ctx.fillRect(-19, -3.2, 4, 6.4);
-    ctx.restore();
-  }
-
-  // 震爆弹：腰间挂雷
-  if (ownedW('nova')){
-    ctx.save();
-    ctx.rotate(aim + Math.PI/2);
-    for (let i=0;i<3;i++){
-      const gx = -6.5 + i*6.5, gy = 15;
-      ctx.fillStyle = '#39414d';
-      ctx.beginPath(); ctx.arc(gx, gy, 2.7, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,180,120,.55)'; ctx.lineWidth = .8; ctx.stroke();
-      ctx.fillStyle = '#8a6a3a';
-      ctx.fillRect(gx-1.4, gy-4.6, 2.8, 2.4);
-    }
-    ctx.restore();
-  }
-
-  // 侦察无人机：肩侧待命巡航
-  if (ownedW('boomer')){
-    const bob = Math.sin(S.time*3.2) * 3;
-    const dx = Math.cos(aim + Math.PI*0.72) * 25;
-    const dy = Math.sin(aim + Math.PI*0.72) * 25 + bob;
-    drawDrone(dx, dy, aim + Math.sin(S.time*1.6)*0.3, 0.85, false);
-  }
-
+  const pulse = 0.5 + 0.5*Math.sin(S.time*11);
+  ctx.fillStyle = 'rgba(150,240,255,' + (0.5 + 0.5*pulse) + ')';
+  ctx.shadowColor = '#5ce1ff'; ctx.shadowBlur = 7;
+  ctx.beginPath(); ctx.arc(15.5, 0, 1.9, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
   ctx.restore();
 }
 
 function drawLoadoutFront(){
-  const P = S.player;
-  const slots = gunSlots();
-  ctx.save();
-  ctx.translate(P.x, P.y);
-  for (const sl of slots){
-    ctx.save();
-    ctx.translate(sl.hx, sl.hy);
-    ctx.rotate(sl.a2);
-    ctx.scale(0.72, 0.72);
-    if (sl.id === 'blade') drawRifle(kickOf('blade'));
-    else drawShotgun(kickOf('shotgun'));
-    ctx.fillStyle = '#e6f6ff';
-    ctx.beginPath(); ctx.arc(-1.5, 0, 2.2, 0, TAU); ctx.fill();
-    ctx.restore();
-  }
-  ctx.restore();
+  for (const sl of floatSlots()) if (sl.y >= S.player.y) drawSlotWeapon(sl);
 }
 
 function drawPlayer(P){
@@ -2672,7 +3159,7 @@ function drawDrone(x, y, ang, scale, hot){
 }
 
 function drawOrbs(){
-  const st = weaponStat('orbit');
+  const st = slotStat('orbit');
   if (!st) return;
   for (let i=0;i<st.count;i++){
     const a = S.orbAngle + i*TAU/st.count;
@@ -2814,7 +3301,7 @@ function drawFlameStream(){
   const wf = f.arc / 0.42;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const sx = P.x, sy = P.y;
+  const sx = (f.x === undefined ? P.x : f.x), sy = (f.y === undefined ? P.y : f.y);
   // 外焰：一层暖橙底色，让火舌是连续的一条带
   const grad = ctx.createRadialGradient(sx, sy, 16, sx, sy, f.range);
   grad.addColorStop(0, 'rgba(255,160,60,' + (0.12*a) + ')');
@@ -2969,11 +3456,10 @@ function renderBuildRow(){
   if (key === lastBuildKey) return;
   lastBuildKey = key;
   let html = '';
-  for (const id in S.weaponLv){
-    if (S.weaponLv[id] > 0){
-      const max = S.weaponLv[id] >= WEAPONS[id].levels.length;
-      html += `<div class="bi${max?' max':''}"><em>${WEAPONS[id].icon}</em><i>${WEAPONS[id].name}</i><b>${S.weaponLv[id]}</b></div>`;
-    }
+  for (const sl of S.slots){
+    if (!sl) continue;
+    const max = sl.lv >= WEAPONS[sl.id].levels.length;
+    html += `<div class="bi${max?' max':''}"><em>${WEAPONS[sl.id].icon}</em><i>${WEAPONS[sl.id].name}</i><b>${sl.lv}</b></div>`;
   }
   for (const id in S.passiveLv){
     if (S.passiveLv[id] > 0){
@@ -2984,7 +3470,7 @@ function renderBuildRow(){
   const od = overdriveTotal();
   if (od > 0) html += `<div class="bi od"><em>⚡</em><i>战术超载</i><b>${od}</b></div>`;
   const br0 = $('buildRow');
-  const cnt = Object.values(S.weaponLv).filter(v=>v>0).length + Object.values(S.passiveLv).filter(v=>v>0).length;
+  const cnt = S.slots.filter(Boolean).length + Object.values(S.passiveLv).filter(v=>v>0).length;
   br0.classList.toggle('dense', cnt > 8);
   br0.innerHTML = html;
   const br = $('buildRow');
@@ -3038,7 +3524,7 @@ function resumeGame(){
 }
 function equippedText(){
   const arr = [];
-  for (const id in S.weaponLv) if (S.weaponLv[id] > 0) arr.push(WEAPONS[id].name + ' ' + S.weaponLv[id]);
+  for (const sl of S.slots) if (sl) arr.push(WEAPONS[sl.id].name + ' ' + sl.lv);
   for (const id in S.passiveLv) if (S.passiveLv[id] > 0) arr.push(PASSIVES[id].name + ' ' + S.passiveLv[id]);
   return arr.join(' · ') || '无';
 }
@@ -3385,8 +3871,9 @@ function bestOfferIndex(){
   let best = 0, bestScore = -1;
   S.offers.forEach((o, i) => {
     let sc = 0;
-    const owned = Object.keys(S.weaponLv).filter(k => S.weaponLv[k] > 0).length;
-    if (o.kind === 'weapon') sc = (S.weaponLv[o.id]||0) === 0 ? (owned >= 4 ? 16 : 34) : 24 + (S.weaponLv[o.id]||0);
+    const owned = S.slots.filter(Boolean).length;
+    if (o.kind === 'weapon') sc = owned >= 5 ? 14 : 34;
+    else if (o.kind === 'wup') sc = 24 + (S.slots[o.slot] ? S.slots[o.slot].lv : 0);
     else if (o.kind === 'passive'){
       const cur = S.passiveLv[o.id]||0;
       sc = ({ power:22, haste:18, vigor:14, boots:10, magnet:8 })[o.id] + cur*2;
@@ -3415,7 +3902,9 @@ window.__test = {
   get wave(){ return S.wave; },
   get enemyCount(){ return S.enemies.length; },
   get stats(){ return { hp:S.player.hp, maxHp:S.player.maxHp, level:S.level, kills:S.kills, gold:S.gold,
-    wave:S.wave, dmg:Math.round(S.damageDealt), weapons:Object.assign({},S.weaponLv),
+    wave:S.wave, dmg:Math.round(S.damageDealt),
+    weapons: S.slots.filter(Boolean).reduce((m,sl)=>{ m[sl.id] = (m[sl.id]||0) + 1; return m; }, {}),
+    slots: S.slots.map(sl => sl ? sl.id + ':' + sl.lv : null),
     passives:Object.assign({},S.passiveLv) }; },
   start(){ startRun(); },
   step(dt){ if (S.phase === 'playing' || S.phase === 'waveclear'){ update(dt); updateHUD(); } },
@@ -3447,10 +3936,15 @@ window.__test = {
   pos(){ return { x:S.player.x, y:S.player.y }; },
   proj(){ return S.projectiles.map(p => ({ k:p.kind, x:Math.round(p.x), y:Math.round(p.y) })); },
   give(id, n){
-    if (WEAPONS[id]){ S.weaponLv[id] = (S.weaponLv[id]||0) + (n||1); S.cds[id] = 0.1; }
+    if (WEAPONS[id]){
+      for (let k=0;k<(n||1);k++) addWeapon(id, 1);
+      syncWeaponLv();
+    }
     else if (PASSIVES[id]){ S.passiveLv[id] = (S.passiveLv[id]||0) + (n||1); }
   },
-  enemies(){ return S.enemies.map(e => ({ t:e.type, hp:+e.hp.toFixed(1), max:+e.maxHp.toFixed(1),
+  focus(){ return S.focusTgt ? { x:Math.round(S.focusTgt.x), y:Math.round(S.focusTgt.y),
+    dead:!!S.focusTgt.dead, alive:S.enemies.indexOf(S.focusTgt) >= 0 } : null; },
+  enemies(){ return S.enemies.map(e => ({ t:e.type, hp:+e.hp.toFixed(1), max:+e.maxHp.toFixed(1), ch:+(e.charge||0).toFixed(2), cd:+(e.atkCd||0).toFixed(2), sight:e.sight,
     r:e.r, x:Math.round(e.x), y:Math.round(e.y), elite:!!e.elite })); },
   spawn(type, x, y){
     if (x === undefined) spawnEnemy(type);
@@ -3458,6 +3952,10 @@ window.__test = {
     return type;
   },
   damage(n, force){ hurtPlayer(n, force); },
+  pool(kind){
+    const arr = kind === 'shop' ? rollShop() : rollOffers();
+    return arr.map(o => o.kind + ':' + o.id);
+  },
   bgm(){ return { playing:BGM.playing, step:BGM.step, boss:BGM.boss, errs:BGM.errs||0,
     gain:BGM.master ? +BGM.master.gain.value.toFixed(3) : null, ctx: actx ? actx.state : null }; },
   bgmPeak(){
@@ -3467,6 +3965,21 @@ window.__test = {
     BGM.an.getFloatTimeDomainData(BGM.anBuf);
     let p = 0; for (let i=0;i<BGM.anBuf.length;i++) p = Math.max(p, Math.abs(BGM.anBuf[i]));
     return +p.toFixed(4);
+  },
+  wtgt(){
+    const o = {}, a2 = {};
+    S.slots.forEach((sl, i) => {
+      if (!sl) return;
+      o[i] = sl.tgt ? { x:Math.round(sl.tgt.x), y:Math.round(sl.tgt.y) } : null;
+      a2[i] = sl.aim === null || sl.aim === undefined ? null : +sl.aim.toFixed(2);
+    });
+    return { tgt:o, aim:a2 };
+  },
+  slots(){ return S.slots.map(sl => sl ? { id:sl.id, lv:sl.lv, aim:sl.aim } : null); },
+  muzzle(id){
+    const m = muzzlePoint(id, aimAngle());
+    const p = S.player;
+    return { x:Math.round(m.x - p.x), y:Math.round(m.y - p.y), d:+Math.hypot(m.x-p.x, m.y-p.y).toFixed(1) };
   },
   result(){ return S.result; }
 };
@@ -3479,6 +3992,7 @@ requestAnimationFrame(loop);
 
 })();
 </script>
+<div data-html-page-server-download-watermark="true" aria-label="Doubao AI" style="position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;pointer-events:none!important;user-select:none!important;display:block!important;margin:0!important;padding:0!important;line-height:0!important;"><svg width="60" height="14" viewBox="0 0 60 14" fill="none" xmlns="http://www.w3.org/2000/svg">
 <mask id="path-1-outside-1_266_2481" maskUnits="userSpaceOnUse" x="-0.700195" y="-0.630371" width="61" height="15" fill="black">
 <rect fill="white" x="-0.700195" y="-0.630371" width="61" height="15"/>
 <path d="M57.0182 0.441895C57.3333 0.659082 57.6573 0.911491 57.9889 1.19971L58.2242 1.40479C58.4455 1.60348 58.6264 1.78543 58.7643 1.95166L58.8297 2.03076L58.2526 2.61084H59.3912V4.12256H56.0709C56.1061 4.7453 56.152 5.35798 56.2115 5.95947L56.2819 6.58057C56.3183 6.88468 56.3573 7.17719 56.3981 7.45752C56.727 6.66033 56.9985 5.79447 57.2076 4.85889L57.233 4.74951L57.3414 4.77393L58.7438 5.09619L58.8541 5.12256L58.8258 5.23389C58.3784 6.98747 57.7658 8.52884 56.985 9.85498L56.984 9.854C56.96 9.89517 56.934 9.93538 56.9098 9.97607C56.9166 10 56.9224 10.0248 56.9293 10.0483C57.0839 10.5586 57.2379 10.9335 57.3903 11.1782C57.5466 11.4291 57.6808 11.5112 57.7838 11.5112C57.7907 11.5074 57.8097 11.4914 57.8365 11.4351C57.8743 11.3554 57.9104 11.2259 57.941 11.0415V11.0396C58.0105 10.6731 58.0598 10.0574 58.0866 9.18994L58.0944 8.94092L58.274 9.11182C58.4278 9.25772 58.6086 9.39638 58.816 9.52686L59.1315 9.70068C59.2328 9.75054 59.3316 9.79235 59.4254 9.82666L59.5055 9.85693L59.4967 9.94287C59.4163 10.7509 59.3092 11.3826 59.1725 11.8315C59.0366 12.2685 58.8492 12.5921 58.6022 12.7827C58.363 12.983 58.0455 13.0776 57.6627 13.0776C56.9083 13.0772 56.3033 12.5293 55.8317 11.5181C55.3409 12.1153 54.8096 12.6423 54.233 13.0942L54.1393 13.1675L54.0729 13.0698C53.9795 12.9333 53.827 12.7491 53.6149 12.5181C53.4122 12.2967 53.2372 12.1261 53.0914 12.0054L52.9781 11.9116L53.0992 11.8267C53.8954 11.267 54.5939 10.5509 55.1998 9.68115C54.9778 8.82956 54.7999 7.85637 54.6686 6.76318C54.568 5.92225 54.4912 5.04131 54.4342 4.12256H51.6852V5.51025H54.3317L54.3297 5.62549L54.3151 6.13525C54.2973 7.68185 54.266 8.77176 54.2213 9.40186C54.1989 9.71777 54.1664 9.98357 54.1227 10.1938C54.0796 10.4009 54.0239 10.5664 53.9498 10.6782L53.9489 10.6792C53.8435 10.8332 53.7204 10.9542 53.5787 11.0356L53.5758 11.0366C53.4472 11.1062 53.2969 11.1547 53.1276 11.1831L53.1237 11.1841C52.7849 11.2301 52.3591 11.2384 51.8483 11.2114L51.7467 11.2065L51.7428 11.105C51.7344 10.9197 51.6965 10.714 51.6276 10.4888L51.6266 10.4839C51.581 10.3139 51.523 10.166 51.4547 10.0396C51.4456 10.1073 51.439 10.1761 51.4293 10.2437C51.2677 11.425 50.9663 12.4236 50.5221 13.2349L50.4479 13.3696L50.3424 13.2573C50.225 13.1309 50.0404 12.9746 49.7848 12.7886L49.7838 12.7876C49.5362 12.6009 49.3405 12.4705 49.1969 12.394L49.1012 12.3423L49.1491 12.2456C49.4985 11.5343 49.7269 10.7089 49.8326 9.771C49.9477 8.81881 50.0055 7.75333 50.0055 6.57568V2.61084H54.36C54.337 1.95497 54.3227 1.2805 54.3199 0.588379V0.476074H55.9996L55.9987 0.589355C55.9952 0.832129 55.9939 1.07405 55.9938 1.31396L56.0504 1.25928L56.8785 0.452637L56.944 0.38916L57.0182 0.441895ZM32.4472 12.6278H30.5004L29.8159 10.2732L29.5274 9.26838H26.4192L26.1216 10.2732L25.4517 12.6278H23.5058L27.1701 1.39372H28.7665L32.4472 12.6278ZM35.3897 12.6278H33.5348V1.39372H35.3897V12.6278ZM54.1647 13.0054C54.1157 12.9338 54.052 12.8512 53.9742 12.7573C54.0521 12.8515 54.1157 12.9357 54.1647 13.0073C54.2879 12.9108 54.4079 12.8091 54.527 12.7056C54.408 12.8087 54.2876 12.909 54.1647 13.0054ZM57.526 12.9595C57.571 12.9639 57.6167 12.9663 57.6627 12.9663C57.571 12.9663 57.4809 12.9567 57.3932 12.939C57.4369 12.9478 57.4813 12.955 57.526 12.9595ZM13.6611 0.397949L15.0898 0.80127L15.2051 0.834473L15.1641 0.947754C15.0032 1.38945 14.8229 1.82213 14.626 2.24658H20.252L20.2461 2.36475L20.2197 2.92334L20.2207 2.92432C20.1851 5.14363 20.1311 6.71829 20.0596 7.64404C20.0283 8.10199 19.9861 8.47969 19.9316 8.77393C19.8778 9.0645 19.8091 9.28746 19.7217 9.42725C19.6092 9.60614 19.4827 9.74555 19.3408 9.8374C19.2007 9.92788 19.0336 9.98543 18.8438 10.0142L18.8447 10.0151C18.5653 10.0619 18.1451 10.0694 17.5918 10.0425L17.4951 10.0386L17.4863 9.94092C17.4693 9.75349 17.4268 9.54543 17.3574 9.31885L17.3564 9.31494C17.3315 9.21808 17.3027 9.12955 17.2725 9.04932H14.0625V10.6421C14.0625 10.904 14.094 11.0795 14.1436 11.1812L14.1836 11.2378C14.2327 11.2924 14.3086 11.337 14.4209 11.3667H14.4189C14.583 11.4079 14.8523 11.4302 15.2334 11.4302H18.4922C18.7895 11.4302 18.9895 11.3908 19.1064 11.3247L19.1084 11.3228C19.2257 11.2603 19.3175 11.1423 19.374 10.9478L19.375 10.9429C19.4419 10.7409 19.4986 10.4067 19.543 9.93408L19.5605 9.75049L19.7148 9.8501C19.8554 9.94152 20.0503 10.033 20.3027 10.1206C20.566 10.2088 20.7975 10.2706 20.9951 10.3052L21.1006 10.3228L21.0869 10.4282C21.0065 11.0663 20.8831 11.5624 20.7158 11.9097L20.7168 11.9106C20.5551 12.2644 20.3046 12.5174 19.9668 12.6636C19.6342 12.8163 19.1757 12.8901 18.5996 12.8901H15.2061C14.5 12.8901 13.9483 12.8263 13.5576 12.6958C13.168 12.5716 12.8825 12.3433 12.7158 12.0083C12.5535 11.6897 12.4785 11.2343 12.4785 10.6567V5.68018C12.3344 5.85152 12.188 6.01505 12.041 6.16943L11.9629 6.25146L11.8828 6.17041C11.7426 6.0295 11.5575 5.85574 11.3271 5.65088C11.0974 5.44663 10.9091 5.29955 10.7646 5.20557L10.6465 5.12842L10.75 5.02979C11.3202 4.49181 11.8533 3.81879 12.3477 3.01123C12.8415 2.20435 13.2334 1.35747 13.5244 0.471191L13.5586 0.369629L13.6611 0.397949ZM19.0029 12.7642L19.2734 12.7368C19.2929 12.7341 19.3121 12.729 19.3311 12.7261C19.2285 12.7419 19.1192 12.7559 19.0029 12.7642ZM44.528 2.98682H48.0944V4.48584H44.528V6.93311H47.6803V8.41943H44.528V11.2563H48.6559V12.7554H38.7623V11.2563H42.8629V8.41943H40.0045V6.93311H42.8629V4.48584H40.9742C40.6504 5.28189 40.3084 5.96448 39.942 6.52881L39.8746 6.63232L39.7789 6.55518C39.6505 6.45195 39.4584 6.32075 39.2018 6.16064L39.1998 6.15869C38.9437 5.98999 38.7289 5.86267 38.5563 5.77588L38.4401 5.71729L38.5162 5.61084C38.9186 5.04809 39.284 4.3365 39.611 3.4751C39.9379 2.61342 40.1947 1.70583 40.3805 0.754395L40.402 0.643066L40.5123 0.665527L41.9547 0.960449L42.0651 0.983887L42.0416 1.09521C41.8976 1.74127 41.7221 2.37157 41.5231 2.98682H42.8629V0.462402H44.528V2.98682ZM9.01758 8.29834H7.07715L8.38086 8.5874L8.50879 8.61572L8.46191 8.73779C8.06679 9.75741 7.7148 10.6018 7.41211 11.271H10.2051V12.7163H0.299805V11.271H2.72363C2.68642 10.9554 2.61443 10.5615 2.50586 10.0913C2.39088 9.59348 2.26219 9.13114 2.12109 8.70557L2.08398 8.59131L2.2002 8.56201L3.21387 8.29834H1.43457V3.5376H9.01758V8.29834ZM49.2487 12.2944L49.3776 12.0171C49.3925 11.9826 49.4052 11.9466 49.4196 11.9116C49.3659 12.0421 49.3095 12.1705 49.2487 12.2944ZM14.3926 11.4761C14.4367 11.4871 14.4873 11.4961 14.5439 11.5044L14.3926 11.4761ZM5.86133 11.3823C5.90497 11.2719 5.94952 11.1563 5.99316 11.0356L6.00098 11.0132C5.95431 11.1416 5.90761 11.2652 5.86133 11.3823ZM3.62793 8.29834C3.78892 8.73034 3.93254 9.18956 4.05762 9.67432L4.22949 10.3462C4.27666 10.5517 4.3127 10.7395 4.33984 10.9077L4.35645 11.0063L4.26074 11.0337L3.41406 11.271H5.78613C5.91707 10.9332 6.05 10.5477 6.18164 10.1147C6.38567 9.46378 6.54997 8.86517 6.67383 8.32275L6.67871 8.29834H3.62793ZM59.3864 9.93115C59.3493 10.3035 59.3059 10.6372 59.2574 10.9312C59.2797 10.7962 59.3021 10.6529 59.3219 10.5015L59.3873 9.93213L59.3864 9.93115ZM19.6543 9.9458C19.692 9.97031 19.7339 9.99315 19.7783 10.0171C19.7337 9.99279 19.6922 9.96849 19.6543 9.94385V9.9458ZM51.6783 6.94189C51.666 7.89739 51.6026 8.83469 51.4899 9.75342L51.4957 9.75439C51.8026 9.79844 52.0911 9.81982 52.361 9.81982C52.429 9.81982 52.4731 9.81136 52.4996 9.80225C52.5288 9.7869 52.5584 9.76031 52.5846 9.71436C52.6045 9.67474 52.6291 9.58033 52.651 9.41357C52.6727 9.24802 52.6914 9.02478 52.7047 8.74463C52.7234 8.3434 52.7348 7.74242 52.7448 6.94189H51.6783ZM13.7793 3.83936C13.6048 4.12788 13.4272 4.40308 13.248 4.66357H17.2813V8.58936C17.622 8.62948 17.8792 8.64161 18.0557 8.62549L18.0674 8.62451L18.0791 8.62549C18.1348 8.63245 18.1653 8.62359 18.1816 8.61377L18.1885 8.60889L18.2402 8.56982C18.2592 8.55076 18.2796 8.52419 18.3027 8.48975C18.3358 8.42166 18.3727 8.27122 18.4053 8.02002C18.4381 7.76687 18.4661 7.42653 18.4883 6.99854C18.5316 6.29521 18.568 5.19728 18.5996 3.70654H13.8574C13.8313 3.75066 13.8058 3.79544 13.7793 3.83936ZM26.8889 7.66196H29.055L27.9601 3.97674L26.8889 7.66196ZM14.0625 7.65772H15.71V6.05518H14.0625V7.65772ZM3.09961 6.85303H7.27148V4.99561H3.09961V6.85303ZM55.899 2.66553L55.901 2.72217C55.892 2.38829 55.8861 2.0511 55.8834 1.71143C55.8856 2.03193 55.8909 2.35016 55.899 2.66553ZM57.6315 2.72217L57.484 2.55029C57.4603 2.5243 57.434 2.49974 57.4088 2.47314C57.4909 2.55966 57.5659 2.64213 57.6315 2.72217ZM56.0084 2.61084H57.3864C57.2723 2.48672 57.1389 2.35438 56.9869 2.21436C56.6686 1.92106 56.3598 1.65858 56.0602 1.42822L55.9938 1.37549C55.994 1.79126 55.9984 2.20368 56.0084 2.61084ZM9.89844 2.53857H0.552734V1.10693H9.89844V2.53857Z"/>
